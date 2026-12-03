@@ -1,6 +1,21 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíßm“¢Ö¥¢ëiºÙbë5-- Execute no console do banco D1 depois do schema.sql.
+-- Execute no console do banco D1 depois do schema.sql.
 -- O acesso admin Ã© provisionado no primeiro login pela API, com credenciais
--- guardadas comÛm­¢G§²ÚîÆ­yÔ NULL DEFAULT (datetime('now')),
+-- guardadas como variÃ¡veis secretas no Cloudflare Pages.
+CREATE TABLE IF NOT EXISTS vendas_admin (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  produto TEXT NOT NULL,
+  quantidade INTEGER NOT NULL CHECK (quantidade > 0),
+  valor_unitario REAL NOT NULL CHECK (valor_unitario >= 0),
+  total REAL NOT NULL CHECK (total >= 0),
+  valor_recebido REAL NOT NULL DEFAULT 0 CHECK (valor_recebido >= 0),
+  data_entrega TEXT,
+  status_entrega TEXT NOT NULL DEFAULT 'Pendente',
+  comprador TEXT NOT NULL DEFAULT '',
+  contato TEXT NOT NULL DEFAULT '',
+  endereco TEXT NOT NULL DEFAULT '',
+  observacoes TEXT NOT NULL DEFAULT '',
+  criado_por INTEGER REFERENCES usuarios(id),
+  criado_em TEXT NOT NULL DEFAULT (datetime('now')),
   atualizado_em TEXT
 );
 

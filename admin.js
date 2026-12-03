@@ -1,1 +1,201 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíß6N‹Z–‹­¦ëeŠw¬Ô  ¤€ôøì(€½¹ÍÐÑ½­•¸€ô±½…±MÑ½É…”¹•Ñ%Ñ•´ …ÕÑ¡}Ñ½­•¸œ¤ì(€±•ÐÕÍ•È€ôíôì(€ÑÉäìÕÍ•È€ô)M=8¹Á…ÉÍ”¡±½…±MÑ½É…”¹•Ñ%Ñ•´ ÕÍ•Èœ¤ñð€íôœ¤ìô…Ñ£}ôÚÚ$z{-®éÜj×Æö6Å7F÷&vRç&VÖ÷fT—FVÒ‚vWF…÷Fö¶Vâr“°¢Æö6Å7F÷&vRç&VÖ÷fT—FVÒ‚wW6W"r“°¢Æö6F–öâæ‡&VbÒvÆöv–âÖFÖ–âæ‡FÖÂs°¢Ò“° ¢ÆöE6ÆW2‚“°§Ò’‚“°
+(() => {
+  const token = localStorage.getItem('auth_token');
+  let user = {};
+  try { user = JSON.parse(localStorage.getItem('user') || '{}'); } catch { user = {}; }
+  if (!token || user.role !== 'admin') location.replace('login-admin.html');
+
+  const $ = (id) => document.getElementById(id);
+  const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const date = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
+  let sales = [];
+  let toastTimer;
+
+  $('admin-name').textContent = user.nome || 'Administradora';
+  $('today-label').textContent = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  }
+  function saleTotal(sale) { return Number(sale.total ?? Number(sale.quantidade) * Number(sale.valor_unitario) ?? 0); }
+  function paymentStatus(sale) {
+    const total = saleTotal(sale), received = Number(sale.valor_recebido || 0);
+    if (total > 0 && received >= total) return 'pago';
+    return received > 0 ? 'parcial' : 'pendente';
+  }
+  function paymentLabel(status) { return ({ pago: 'Pago', parcial: 'Parcial', pendente: 'Pendente' })[status]; }
+  function dateLabel(value) {
+    if (!value) return 'â€”';
+    const parsed = new Date(`${value}T12:00:00`);
+    return Number.isNaN(parsed.getTime()) ? 'â€”' : date.format(parsed);
+  }
+  function paymentBadge(sale) {
+    const status = paymentStatus(sale);
+    return `<span class="status-pill ${status}">${paymentLabel(status)}</span>`;
+  }
+  function deliveryBadge(value) {
+    const cls = value === 'Entregue' ? 'entregue' : value === 'Em produÃ§Ã£o' ? 'producao' : '';
+    return `<span class="status-pill ${cls}">${escapeHtml(value || 'Pendente')}</span>`;
+  }
+  function showToast(message) {
+    const box = $('toast');
+    box.textContent = message;
+    box.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
+  }
+  async function request(path, options = {}) {
+    const response = await fetch(path, {
+      ...options,
+      headers: { 'Authorization': `Bearer ${token}`, ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) }
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.status === 401 || response.status === 403) {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('user');
+      location.replace('login-admin.html');
+      throw new Error('Sua sessÃ£o expirou. Entre novamente.');
+    }
+    if (!response.ok) throw new Error(result.erro || 'NÃ£o foi possÃ­vel concluir a operaÃ§Ã£o.');
+    return result;
+  }
+
+  function renderDashboard() {
+    const units = sales.reduce((sum, sale) => sum + Number(sale.quantidade || 0), 0);
+    const totalReceived = sales.reduce((sum, sale) => sum + Number(sale.valor_recebido || 0), 0);
+    const due = sales.reduce((sum, sale) => sum + Math.max(0, saleTotal(sale) - Number(sale.valor_recebido || 0)), 0);
+    const paidCount = sales.filter((sale) => paymentStatus(sale) === 'pago').length;
+    $('stat-units').textContent = units.toLocaleString('pt-BR');
+    $('stat-due').textContent = money.format(due);
+    $('stat-received').textContent = money.format(totalReceived);
+    $('stat-paid-count').textContent = paidCount.toLocaleString('pt-BR');
+    $('stat-sales').textContent = sales.length.toLocaleString('pt-BR');
+
+    const rows = sales.slice(0, 6).map((sale) => `<tr>
+      <td class="product-cell">${escapeHtml(sale.produto)}</td>
+      <td class="buyer-cell">${escapeHtml(sale.comprador || 'â€”')}</td>
+      <td>${dateLabel(sale.data_entrega)}</td>
+      <td>${paymentBadge(sale)}</td>
+      <td class="money-cell">${money.format(saleTotal(sale))}</td>
+    </tr>`).join('');
+    $('recent-rows').innerHTML = rows;
+    $('recent-empty').hidden = sales.length > 0;
+  }
+
+  function renderSales() {
+    const query = $('search-sales').value.trim().toLocaleLowerCase('pt-BR');
+    const filter = $('filter-payment').value;
+    const filtered = sales.filter((sale) => {
+      const text = [sale.produto, sale.comprador, sale.contato, sale.endereco].join(' ').toLocaleLowerCase('pt-BR');
+      return (!query || text.includes(query)) && (filter === 'todos' || paymentStatus(sale) === filter);
+    });
+    $('sales-rows').innerHTML = filtered.map((sale) => `<tr>
+      <td class="product-cell">${escapeHtml(sale.produto)}</td>
+      <td class="buyer-cell">${escapeHtml(sale.comprador || 'â€”')}</td>
+      <td class="contact-cell">${sale.contato ? `<span>${escapeHtml(sale.contato)}</span>` : ''}${sale.endereco ? `<span>${escapeHtml(sale.endereco)}</span>` : ''}${!sale.contato && !sale.endereco ? 'â€”' : ''}</td>
+      <td>${Number(sale.quantidade).toLocaleString('pt-BR')}</td>
+      <td>${money.format(Number(sale.valor_unitario || 0))}</td>
+      <td class="money-cell">${money.format(saleTotal(sale))}</td>
+      <td>${money.format(Number(sale.valor_recebido || 0))}</td>
+      <td>${sale.data_entrega ? dateLabel(sale.data_entrega) : deliveryBadge(sale.status_entrega)}</td>
+      <td>${paymentBadge(sale)}</td>
+      <td><div class="row-actions"><button class="icon-btn" title="Editar venda" aria-label="Editar venda" data-edit="${Number(sale.id)}">âœŽ</button><button class="icon-btn" title="Excluir venda" aria-label="Excluir venda" data-delete="${Number(sale.id)}">Ã—</button></div></td>
+    </tr>`).join('');
+    $('sales-empty').hidden = filtered.length > 0;
+    $('sales-empty').querySelector('p').textContent = sales.length ? 'Nenhuma venda corresponde aos filtros.' : 'Nenhuma venda por aqui ainda.';
+  }
+
+  async function loadSales() {
+    try {
+      sales = await request('/api/admin/vendas');
+      renderDashboard();
+      renderSales();
+    } catch (error) {
+      showToast(error.message);
+    }
+  }
+
+  function setView(name) {
+    document.querySelectorAll('.view').forEach((view) => view.classList.toggle('active', view.id === `view-${name}`));
+    document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === name));
+    $('page-title').textContent = name === 'sales' ? 'Controle de vendas' : 'VisÃ£o geral';
+  }
+  document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
+  document.querySelectorAll('[data-go-sales]').forEach((button) => button.addEventListener('click', () => setView('sales')));
+
+  function updateFormTotal() {
+    const quantity = Number($('quantity').value || 0), unit = Number($('unit-price').value || 0);
+    $('form-total').textContent = money.format(quantity * unit);
+  }
+  function openForm(sale = null) {
+    $('sale-form').reset();
+    $('sale-id').value = sale?.id || '';
+    $('dialog-title').textContent = sale ? 'Editar venda' : 'Registrar venda';
+    $('product').value = sale?.produto || '';
+    $('quantity').value = sale?.quantidade ?? 1;
+    $('unit-price').value = sale?.valor_unitario ?? '';
+    $('amount-received').value = sale?.valor_recebido ?? 0;
+    $('delivery-date').value = sale?.data_entrega || '';
+    $('delivery-status').value = sale?.status_entrega || 'Pendente';
+    $('buyer').value = sale?.comprador || '';
+    $('contact').value = sale?.contato || '';
+    $('address').value = sale?.endereco || '';
+    $('notes').value = sale?.observacoes || '';
+    $('form-error').textContent = '';
+    updateFormTotal();
+    $('sale-dialog').showModal();
+  }
+  document.querySelectorAll('[data-open-form]').forEach((button) => button.addEventListener('click', () => openForm()));
+  $('quantity').addEventListener('input', updateFormTotal);
+  $('unit-price').addEventListener('input', updateFormTotal);
+  $('close-dialog').addEventListener('click', () => $('sale-dialog').close());
+  $('cancel-dialog').addEventListener('click', () => $('sale-dialog').close());
+
+  $('sale-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    $('form-error').textContent = '';
+    const id = $('sale-id').value;
+    const payload = {
+      produto: $('product').value.trim(), quantidade: Number($('quantity').value),
+      valor_unitario: Number($('unit-price').value), valor_recebido: Number($('amount-received').value || 0),
+      data_entrega: $('delivery-date').value || null, status_entrega: $('delivery-status').value,
+      comprador: $('buyer').value.trim(), contato: $('contact').value.trim(),
+      endereco: $('address').value.trim(), observacoes: $('notes').value.trim()
+    };
+    try {
+      await request('/api/admin/vendas', { method: id ? 'PUT' : 'POST', body: JSON.stringify(id ? { ...payload, id: Number(id) } : payload) });
+      $('sale-dialog').close();
+      await loadSales();
+      showToast(id ? 'Venda atualizada.' : 'Venda registrada.');
+    } catch (error) {
+      $('form-error').textContent = error.message;
+    }
+  });
+
+  $('sales-rows').addEventListener('click', async (event) => {
+    const edit = event.target.closest('[data-edit]');
+    if (edit) {
+      const sale = sales.find((item) => Number(item.id) === Number(edit.dataset.edit));
+      if (sale) openForm(sale);
+      return;
+    }
+    const remove = event.target.closest('[data-delete]');
+    if (remove) {
+      const sale = sales.find((item) => Number(item.id) === Number(remove.dataset.delete));
+      if (!sale || !confirm(`Excluir a venda de â€œ${sale.produto}â€${sale.comprador ? ` para ${sale.comprador}` : ''}?`)) return;
+      try {
+        await request(`/api/admin/vendas?id=${encodeURIComponent(sale.id)}`, { method: 'DELETE' });
+        await loadSales();
+        showToast('Venda excluÃ­da.');
+      } catch (error) { showToast(error.message); }
+    }
+  });
+  $('search-sales').addEventListener('input', renderSales);
+  $('filter-payment').addEventListener('change', renderSales);
+  $('logout-btn').addEventListener('click', () => {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('user');
+    location.href = 'login-admin.html';
+  });
+
+  loadSales();
+})();

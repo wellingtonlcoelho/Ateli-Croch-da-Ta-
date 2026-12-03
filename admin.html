@@ -1,1 +1,77 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛ{N‹Z–‹­¦ëeŠw¬Ôğ…‘½ÑåÁ”¡Ñµ°ø(ñ¡Ñµ°±…¹œô‰ÁĞµ	Hˆø(ñ¡•…ø(€€ñµ•Ñ„¡…ÉÍ•Ğô‰ÕÑ˜´àˆø(€€ñµ•Ñ„¹…µ”ô‰Ù¥•İÁ½ÉĞˆ½¹Ñ•¹Ğô‰İ¥‘Ñ õ‘•Ù¥”µİ¥‘Ñ °¥¹¥Ñ¥…°µÍ…±”ôÄˆø(€€ñµ•Ñ„¹…·mõîÚ$z{-®éÜj×VæFÂö'WGFöããÂöF—cà¢Âöf÷&Óà¢ÂöF–Æösà¢ÆF—b6Æ73Ò'Fö7B"–CÒ'Fö7B"&öÆSÒ'7FGW2#ãÂöF—cà¢Ç67&—B7&3Ò&FÖ–âæ§2#ãÂ÷67&—Cà£Âö&öG“à£Âö‡FÖÃà
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5f1">
+  <title>Painel administrativo | Thalita AteliÃª CrochÃª</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html"><span class="brand-mark">âœ¿</span><span>Thalita AteliÃª<small>CROCHÃŠ ARTESANAL</small></span></a>
+      <div class="side-label">ESPAÃ‡O DA ADMINISTRADORA</div>
+      <nav class="side-nav" aria-label="NavegaÃ§Ã£o do painel">
+        <button class="nav-item active" data-view="dashboard"><span>âŒ‚</span> VisÃ£o geral</button>
+        <button class="nav-item" data-view="sales"><span>â–¤</span> Controle de vendas</button>
+      </nav>
+      <div class="sidebar-note"><span>ğŸ§¶</span><p>Feito Ã  mÃ£o, com carinho.<br><b>Venda por venda.</b></p></div>
+      <a class="back-link" href="index.html">â† Voltar para a loja</a>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><span class="eyebrow" id="today-label">PAINEL DA LOJA</span><h1 id="page-title">VisÃ£o geral</h1></div>
+        <div class="top-actions"><span class="admin-chip"><span class="online-dot"></span><span id="admin-name">Administradora</span></span><button class="logout-btn" id="logout-btn">Sair</button></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-row"><div><h2>OlÃ¡, Thalita <span>â˜€ï¸</span></h2><p>Acompanhe suas vendas e recebimentos em um sÃ³ lugar.</p></div><button class="primary-btn" data-open-form>ï¼‹ Nova venda</button></div>
+        <div class="stats-grid">
+          <article class="stat-card stat-ink"><div class="stat-head"><span>PeÃ§as vendidas</span><span class="stat-icon">âœ¿</span></div><strong id="stat-units">0</strong><small>unidades registradas</small></article>
+          <article class="stat-card"><div class="stat-head"><span>Valor a receber</span><span class="stat-icon lilac">â—·</span></div><strong id="stat-due">R$ 0,00</strong><small>saldo pendente das vendas</small></article>
+          <article class="stat-card"><div class="stat-head"><span>Total recebido</span><span class="stat-icon green">âœ“</span></div><strong id="stat-received">R$ 0,00</strong><small><span id="stat-paid-count">0</span> vendas totalmente pagas</small></article>
+          <article class="stat-card"><div class="stat-head"><span>Vendas registradas</span><span class="stat-icon peach">â–¤</span></div><strong id="stat-sales">0</strong><small>encomendas no controle</small></article>
+        </div>
+        <section class="panel recent-panel"><div class="panel-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Vendas recentes</h2></div><button class="text-btn" data-go-sales>Ver todas <span>â†’</span></button></div><div class="table-scroll"><table><thead><tr><th>Produto</th><th>Comprador</th><th>Entrega</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="recent-rows"></tbody></table></div><div class="empty-state" id="recent-empty" hidden><span>ğŸ§º</span><p>Suas vendas registradas aparecerÃ£o aqui.</p><button class="text-btn" data-open-form>Adicionar primeira venda â†’</button></div></section>
+        <div class="quote-strip"><span>â€œCada ponto conta uma histÃ³ria.â€</span><span>â™¡</span></div>
+      </section>
+
+      <section class="view" id="view-sales">
+        <div class="sales-intro"><div><span class="eyebrow">SEU CADERNO DIGITAL</span><h2>Controle de vendas</h2><p>Registre encomendas, acompanhe pagamentos e tenha os dados do comprador Ã  mÃ£o.</p></div><button class="primary-btn" data-open-form>ï¼‹ Registrar venda</button></div>
+        <section class="panel sales-panel">
+          <div class="sales-toolbar"><div class="search-box"><span>âŒ•</span><input id="search-sales" type="search" placeholder="Buscar produto ou comprador..." aria-label="Buscar vendas"></div><label class="filter-select"><span>Pagamento</span><select id="filter-payment"><option value="todos">Todos</option><option value="pendente">Pendente</option><option value="parcial">Parcial</option><option value="pago">Pago</option></select></label></div>
+          <div class="table-scroll"><table class="sales-table"><thead><tr><th>Produto</th><th>Comprador</th><th>Contato / endereÃ§o</th><th>Qtd.</th><th>Valor unit.</th><th>Total</th><th>Recebido</th><th>Entrega</th><th>Pagamento</th><th></th></tr></thead><tbody id="sales-rows"></tbody></table></div>
+          <div class="empty-state" id="sales-empty" hidden><span>ğŸ§µ</span><p>Nenhuma venda por aqui ainda.</p><button class="primary-btn" data-open-form>Registrar primeira venda</button></div>
+        </section>
+        <p class="privacy-note">Os dados de clientes ficam restritos Ã  Ã¡rea administrativa da loja.</p>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="sale-dialog" class="sale-dialog">
+    <form id="sale-form" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">CADERNO DE ENCOMENDAS</span><h2 id="dialog-title">Registrar venda</h2></div><button type="button" class="close-btn" id="close-dialog" aria-label="Fechar">Ã—</button></div>
+      <input type="hidden" id="sale-id">
+      <div class="form-grid">
+        <label class="field span-2">Nome do produto<input id="product" required maxlength="120" placeholder="Ex.: Amigurumi personalizado"></label>
+        <label class="field">Quantidade vendida<input id="quantity" type="number" min="1" step="1" value="1" required></label>
+        <label class="field">Valor unitÃ¡rio (R$)<input id="unit-price" type="number" min="0" step="0.01" required placeholder="0,00"></label>
+        <label class="field">Valor recebido (R$)<input id="amount-received" type="number" min="0" step="0.01" value="0"></label>
+        <label class="field">Data de entrega<input id="delivery-date" type="date"></label>
+        <label class="field span-2">Nome do comprador<input id="buyer" maxlength="120" placeholder="Nome completo"></label>
+        <label class="field">Contato<input id="contact" maxlength="60" placeholder="WhatsApp ou telefone"></label>
+        <label class="field">Status da entrega<select id="delivery-status"><option value="Pendente">Pendente</option><option value="Em produÃ§Ã£o">Em produÃ§Ã£o</option><option value="Entregue">Entregue</option></select></label>
+        <label class="field span-2">EndereÃ§o<textarea id="address" rows="2" maxlength="500" placeholder="Rua, nÃºmero, bairro, cidade"></textarea></label>
+        <label class="field span-2">ObservaÃ§Ãµes<textarea id="notes" rows="2" maxlength="500" placeholder="Detalhes da encomenda, cores, tamanho... "></textarea></label>
+      </div>
+      <div class="form-total"><span>Total da venda</span><strong id="form-total">R$ 0,00</strong></div>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" id="cancel-dialog">Cancelar</button><button type="submit" class="primary-btn" id="save-sale">Salvar venda</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="admin.js"></script>
+</body>
+</html>
