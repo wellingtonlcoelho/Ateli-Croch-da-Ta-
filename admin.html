@@ -30,7 +30,7 @@
         <div class="welcome-row"><div><h2>Olá, Thalita <span>☀️</span></h2><p>Acompanhe suas vendas e recebimentos em um só lugar.</p></div><button class="primary-btn" data-open-form>＋ Nova venda</button></div>
         <div class="stats-grid">
           <article class="stat-card stat-ink"><div class="stat-head"><span>Peças vendidas</span><span class="stat-icon">✿</span></div><strong id="stat-units">0</strong><small>unidades registradas</small></article>
-          <article class="stat-card"><div class="stat-head"><span>Valor a receber</span><span class="stat-icon lilac">◷</span></div><strong id="stat-due">R$ 0,00</strong><small>saldo pendente das vendas</small></article>
+          <article class="stat-card"><div class="stat-head"><span>Valor a receber</span><span class="stat-icon lilac">◷</span></div><strong id="stat-due">R$ 0,00</strong><small id="stat-due-note" aria-live="polite">saldo pendente das vendas</small></article>
           <article class="stat-card"><div class="stat-head"><span>Total recebido</span><span class="stat-icon green">✓</span></div><strong id="stat-received">R$ 0,00</strong><small><span id="stat-paid-count">0</span> vendas totalmente pagas</small></article>
           <article class="stat-card"><div class="stat-head"><span>Vendas registradas</span><span class="stat-icon peach">▤</span></div><strong id="stat-sales">0</strong><small>encomendas no controle</small></article>
         </div>
@@ -55,7 +55,7 @@
       <div class="dialog-heading"><div><span class="eyebrow">CADERNO DE ENCOMENDAS</span><h2 id="dialog-title">Registrar venda</h2></div><button type="button" class="close-btn" id="close-dialog" aria-label="Fechar">×</button></div>
       <input type="hidden" id="sale-id">
       <div class="form-grid">
-        <label class="field span-2">Nome do produto<input id="product" required maxlength="120" placeholder="Ex.: Amigurumi personalizado"></label>
+        <label class="field span-2">Nome do produto<input id="product" list="product-options" required maxlength="120" placeholder="Escolha ou digite um produto"><datalist id="product-options"></datalist></label>
         <label class="field">Quantidade vendida<input id="quantity" type="number" min="1" step="1" value="1" required></label>
         <label class="field">Valor unitário (R$)<input id="unit-price" type="number" min="0" step="0.01" required placeholder="0,00"></label>
         <label class="field">Valor recebido (R$)<input id="amount-received" type="number" min="0" step="0.01" value="0"></label>

@@ -45,6 +45,10 @@ export async function onRequestPost({ request, env }) {
     const sale = await request.json();
     if (!validSale(sale)) return json({ erro: 'Confira produto, quantidade e valores informados.' }, 400);
     const total = Number(sale.quantidade) * Number(sale.valor_unitario);
+    await env.DB.prepare(`
+      INSERT INTO catalogo_produtos (nome, preco) VALUES (?, ?)
+      ON CONFLICT(nome) DO NOTHING
+    `).bind(sale.produto.trim(), Number(sale.valor_unitario)).run();
     const result = await env.DB.prepare(`
       INSERT INTO vendas_admin
         (produto, quantidade, valor_unitario, total, valor_recebido, data_entrega, status_entrega, comprador, contato, endereco, observacoes, criado_por)

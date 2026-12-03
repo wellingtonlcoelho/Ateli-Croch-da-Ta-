@@ -8,7 +8,9 @@
   const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const date = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' });
   let sales = [];
+  let products = [];
   let toastTimer;
+  const unknownPartialMarker = '[PARCIAL_SEM_VALOR_RECEBIDO]';
 
   $('admin-name').textContent = user.nome || 'Administradora';
   $('today-label').textContent = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
@@ -19,6 +21,7 @@
   function saleTotal(sale) { return Number(sale.total ?? Number(sale.quantidade) * Number(sale.valor_unitario) ?? 0); }
   function paymentStatus(sale) {
     const total = saleTotal(sale), received = Number(sale.valor_recebido || 0);
+    if (String(sale.observacoes || '').includes(unknownPartialMarker)) return 'parcial';
     if (total > 0 && received >= total) return 'pago';
     return received > 0 ? 'parcial' : 'pendente';
   }
@@ -61,11 +64,16 @@
 
   function renderDashboard() {
     const units = sales.reduce((sum, sale) => sum + Number(sale.quantidade || 0), 0);
-    const totalReceived = sales.reduce((sum, sale) => sum + Number(sale.valor_recebido || 0), 0);
-    const due = sales.reduce((sum, sale) => sum + Math.max(0, saleTotal(sale) - Number(sale.valor_recebido || 0)), 0);
+    const unknownPartial = sales.filter((sale) => String(sale.observacoes || '').includes(unknownPartialMarker));
+    const knownSales = sales.filter((sale) => !String(sale.observacoes || '').includes(unknownPartialMarker));
+    const totalReceived = knownSales.reduce((sum, sale) => sum + Number(sale.valor_recebido || 0), 0);
+    const due = knownSales.reduce((sum, sale) => sum + Math.max(0, saleTotal(sale) - Number(sale.valor_recebido || 0)), 0);
     const paidCount = sales.filter((sale) => paymentStatus(sale) === 'pago').length;
     $('stat-units').textContent = units.toLocaleString('pt-BR');
     $('stat-due').textContent = money.format(due);
+    $('stat-due-note').textContent = unknownPartial.length
+      ? `${unknownPartial.length} pagamento(s) parcial(is) sem valor informado; confira na venda.`
+      : 'saldo pendente das vendas';
     $('stat-received').textContent = money.format(totalReceived);
     $('stat-paid-count').textContent = paidCount.toLocaleString('pt-BR');
     $('stat-sales').textContent = sales.length.toLocaleString('pt-BR');
@@ -106,7 +114,13 @@
 
   async function loadSales() {
     try {
-      sales = await request('/api/admin/vendas');
+      const [salesResult, productsResult] = await Promise.allSettled([
+        request('/api/admin/vendas'), request('/api/admin/catalogo')
+      ]);
+      if (salesResult.status === 'rejected') throw salesResult.reason;
+      sales = salesResult.value;
+      products = productsResult.status === 'fulfilled' ? productsResult.value : [];
+      $('product-options').innerHTML = products.map((product) => `<option value="${escapeHtml(product.nome)}"></option>`).join('');
       renderDashboard();
       renderSales();
     } catch (error) {
@@ -139,7 +153,7 @@
     $('buyer').value = sale?.comprador || '';
     $('contact').value = sale?.contato || '';
     $('address').value = sale?.endereco || '';
-    $('notes').value = sale?.observacoes || '';
+    $('notes').value = String(sale?.observacoes || '').replace(unknownPartialMarker, '').trim();
     $('form-error').textContent = '';
     updateFormTotal();
     $('sale-dialog').showModal();
@@ -147,6 +161,11 @@
   document.querySelectorAll('[data-open-form]').forEach((button) => button.addEventListener('click', () => openForm()));
   $('quantity').addEventListener('input', updateFormTotal);
   $('unit-price').addEventListener('input', updateFormTotal);
+  $('product').addEventListener('change', () => {
+    const selected = products.find((product) => product.nome.toLocaleLowerCase('pt-BR') === $('product').value.trim().toLocaleLowerCase('pt-BR'));
+    if (selected) $('unit-price').value = Number(selected.preco).toFixed(2);
+    updateFormTotal();
+  });
   $('close-dialog').addEventListener('click', () => $('sale-dialog').close());
   $('cancel-dialog').addEventListener('click', () => $('sale-dialog').close());
 
@@ -154,12 +173,19 @@
     event.preventDefault();
     $('form-error').textContent = '';
     const id = $('sale-id').value;
+    let observacoes = $('notes').value.trim();
+    const valorRecebido = Number($('amount-received').value || 0);
+    const existingSale = sales.find((sale) => Number(sale.id) === Number(id));
+    if (valorRecebido > 0) observacoes = observacoes.replace(unknownPartialMarker, '').trim();
+    else if (String(existingSale?.observacoes || '').includes(unknownPartialMarker) && !observacoes.includes(unknownPartialMarker)) {
+      observacoes = `${observacoes}${observacoes ? '\n' : ''}${unknownPartialMarker}`;
+    }
     const payload = {
       produto: $('product').value.trim(), quantidade: Number($('quantity').value),
-      valor_unitario: Number($('unit-price').value), valor_recebido: Number($('amount-received').value || 0),
+      valor_unitario: Number($('unit-price').value), valor_recebido: valorRecebido,
       data_entrega: $('delivery-date').value || null, status_entrega: $('delivery-status').value,
       comprador: $('buyer').value.trim(), contato: $('contact').value.trim(),
-      endereco: $('address').value.trim(), observacoes: $('notes').value.trim()
+      endereco: $('address').value.trim(), observacoes
     };
     try {
       await request('/api/admin/vendas', { method: id ? 'PUT' : 'POST', body: JSON.stringify(id ? { ...payload, id: Number(id) } : payload) });

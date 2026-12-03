@@ -14,10 +14,21 @@ CREATE TABLE IF NOT EXISTS vendas_admin (
   contato TEXT NOT NULL DEFAULT '',
   endereco TEXT NOT NULL DEFAULT '',
   observacoes TEXT NOT NULL DEFAULT '',
+  origem_planilha TEXT UNIQUE,
   criado_por INTEGER REFERENCES usuarios(id),
   criado_em TEXT NOT NULL DEFAULT (datetime('now')),
   atualizado_em TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_vendas_admin_criado_em ON vendas_admin(criado_em DESC);
+
+CREATE TABLE IF NOT EXISTS catalogo_produtos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  preco REAL NOT NULL CHECK (preco >= 0),
+  criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+  atualizado_em TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_catalogo_produtos_nome ON catalogo_produtos(nome COLLATE NOCASE);
 
