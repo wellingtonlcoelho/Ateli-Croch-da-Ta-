@@ -19,9 +19,15 @@
     return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   }
   function saleTotal(sale) { return Number(sale.total ?? Number(sale.quantidade) * Number(sale.valor_unitario) ?? 0); }
+  function receivedAmount(sale) {
+    if (String(sale.observacoes || '').includes(unknownPartialMarker)) {
+      return Math.round((saleTotal(sale) / 2 + Number.EPSILON) * 100) / 100;
+    }
+    return Number(sale.valor_recebido || 0);
+  }
   function paymentStatus(sale) {
-    const total = saleTotal(sale), received = Number(sale.valor_recebido || 0);
-    if (String(sale.observacoes || '').includes(unknownPartialMarker)) return 'parcial';
+    const total = saleTotal(sale), received = receivedAmount(sale);
+    if (received > 0 && received < total) return 'parcial';
     if (total > 0 && received >= total) return 'pago';
     return received > 0 ? 'parcial' : 'pendente';
   }
@@ -64,15 +70,14 @@
 
   function renderDashboard() {
     const units = sales.reduce((sum, sale) => sum + Number(sale.quantidade || 0), 0);
-    const unknownPartial = sales.filter((sale) => String(sale.observacoes || '').includes(unknownPartialMarker));
-    const knownSales = sales.filter((sale) => !String(sale.observacoes || '').includes(unknownPartialMarker));
-    const totalReceived = knownSales.reduce((sum, sale) => sum + Number(sale.valor_recebido || 0), 0);
-    const due = knownSales.reduce((sum, sale) => sum + Math.max(0, saleTotal(sale) - Number(sale.valor_recebido || 0)), 0);
+    const legacyPartial = sales.filter((sale) => String(sale.observacoes || '').includes(unknownPartialMarker));
+    const totalReceived = sales.reduce((sum, sale) => sum + receivedAmount(sale), 0);
+    const due = sales.reduce((sum, sale) => sum + Math.max(0, saleTotal(sale) - receivedAmount(sale)), 0);
     const paidCount = sales.filter((sale) => paymentStatus(sale) === 'pago').length;
     $('stat-units').textContent = units.toLocaleString('pt-BR');
     $('stat-due').textContent = money.format(due);
-    $('stat-due-note').textContent = unknownPartial.length
-      ? `${unknownPartial.length} pagamento(s) parcial(is) sem valor informado; confira na venda.`
+    $('stat-due-note').textContent = legacyPartial.length
+      ? `${legacyPartial.length} pagamento(s) parcial(is) considerado(s) como 50% pago.`
       : 'saldo pendente das vendas';
     $('stat-received').textContent = money.format(totalReceived);
     $('stat-paid-count').textContent = paidCount.toLocaleString('pt-BR');
@@ -103,7 +108,7 @@
       <td>${Number(sale.quantidade).toLocaleString('pt-BR')}</td>
       <td>${money.format(Number(sale.valor_unitario || 0))}</td>
       <td class="money-cell">${money.format(saleTotal(sale))}</td>
-      <td>${money.format(Number(sale.valor_recebido || 0))}</td>
+      <td>${money.format(receivedAmount(sale))}</td>
       <td>${sale.data_entrega ? dateLabel(sale.data_entrega) : deliveryBadge(sale.status_entrega)}</td>
       <td>${paymentBadge(sale)}</td>
       <td><div class="row-actions"><button class="icon-btn" title="Editar venda" aria-label="Editar venda" data-edit="${Number(sale.id)}">✎</button><button class="icon-btn" title="Excluir venda" aria-label="Excluir venda" data-delete="${Number(sale.id)}">×</button></div></td>
@@ -147,7 +152,7 @@
     $('product').value = sale?.produto || '';
     $('quantity').value = sale?.quantidade ?? 1;
     $('unit-price').value = sale?.valor_unitario ?? '';
-    $('amount-received').value = sale?.valor_recebido ?? 0;
+    $('amount-received').value = sale ? receivedAmount(sale) : 0;
     $('delivery-date').value = sale?.data_entrega || '';
     $('delivery-status').value = sale?.status_entrega || 'Pendente';
     $('buyer').value = sale?.comprador || '';
