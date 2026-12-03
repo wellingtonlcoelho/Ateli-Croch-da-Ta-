@@ -179,3 +179,14 @@ Este site cobra só o valor dos produtos. Para somar frete, dá pra adicionar
 um item extra ("Frete") na função `functions/api/create-preference.js`,
 ou usar um valor fixo por enquanto e ajustar combinando com a cliente por
 mensagem.
+
+
+## Painel administrativo — vendas e recebimentos
+
+Depois de configurar o banco D1 e o vínculo `DB` no Passo 6:
+
+1. Execute `admin-setup.sql` no console do mesmo D1, após `schema.sql`.
+2. Em Cloudflare Pages → Settings → Variables and Secrets, configure `ADMIN_EMAIL` com `thalitaadm@atelie.com.br` e `ADMIN_INITIAL_PASSWORD` com a senha administrativa como segredo.
+3. Publique/reimplante o site e entre em `login-admin.html`. O primeiro login provisiona a conta de administradora.
+
+O painel `admin.html` registra e edita produtos, quantidades, valores, comprador, contato, endereço, entrega e recebimentos parciais. Ele resume unidades vendidas, saldo a receber, total recebido e vendas totalmente pagas. A senha deve ser configurada como segredo da Cloudflare e não deve ser adicionada ao GitHub.
