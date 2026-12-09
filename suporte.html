@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Suporte - Ateliê da Tá</title>
+  <link rel="icon" type="image/png" href="images/thalita-favicon.png"><link rel="apple-touch-icon" href="images/thalita-favicon.png"><title>Suporte - Ateliê da Tá</title>
   <link rel="stylesheet" href="index.css">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
@@ -38,11 +38,18 @@
     .hidden { display: none; }
     .nav-back { display: flex; gap: 0.5rem; }
     .btn-sm { padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 8px; border: none; cursor: pointer; font-family: inherit; font-weight: 500; text-decoration: none; background: #f0f0f0; color: #666; }
+    @media (max-width: 540px) {
+      .reply-form { align-items: stretch; }
+      .reply-form input { min-width: 0; font-size: 16px; }
+      .new-ticket input, .new-ticket textarea { font-size: 16px; }
+      .reply-form button { min-width: 72px; }
+      .ticket-header { align-items: flex-start; gap: 8px; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <a href="index.html" class="logo">Ateliê da Tá</a>
+    <a href="index.html" class="logo" aria-label="Thalita Quintino, início"><img class="site-logo" src="images/thalita-logo.png" alt="Thalita Quintino — crochê artesanal"></a>
     <nav>
       <a href="index.html">Loja</a>
       <a href="meus-pedidos.html">Pedidos</a>

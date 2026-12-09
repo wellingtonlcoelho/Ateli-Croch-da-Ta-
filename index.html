@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thalita Ateliê Crochê — Amigurumi feito à mão</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="images/thalita-favicon.png"><link rel="apple-touch-icon" href="images/thalita-favicon.png"><title>Thalita Ateliê Crochê — Amigurumi feito à mão</title>
 <meta name="description" content="Amigurumi e peças de crochê artesanais, feitos à mão, um por um, com fio 100% algodão.">
 <meta property="og:title" content="Thalita Ateliê Crochê — Amigurumi feito à mão">
 <meta property="og:description" content="Amigurumi e peças de crochê artesanais, feitos à mão, um por um, com fio 100% algodão.">
@@ -14,11 +14,11 @@
 
 <header>
   <div class="wrap header-row">
-    <div class="logo"><span>Thalita Ateliê</span> Crochê</div>
+    <a class="logo" href="index.html" aria-label="Thalita Quintino, início"><img class="logo-image" src="images/thalita-logo.png" alt="Thalita Quintino — crochê artesanal"></a>
     <div class="header-actions">
       <a href="sobre.html" class="nav-link">Sobre mim</a>
       <a href="#" id="auth-link" class="nav-link" onclick="goToAuth()">Entrar</a>
-      <button class="cart-btn" id="cartToggle" aria-label="Abrir carrinho">
+      <button class="cart-btn" id="cartToggle" aria-label="Abrir carrinho" aria-controls="drawer" aria-expanded="false">
         Carrinho
         <span class="cart-count" id="cartCount">0</span>
       </button>
@@ -63,9 +63,9 @@
 </a>
 
 <div class="overlay" id="overlay"></div>
-<aside class="drawer" id="drawer">
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true" inert>
   <div class="drawer-head">
-    <h3>Seu carrinho</h3>
+    <h3 id="drawerTitle">Seu carrinho</h3>
     <button class="drawer-close" id="drawerClose" aria-label="Fechar carrinho">×</button>
   </div>
   <div class="drawer-items" id="drawerItems"></div>

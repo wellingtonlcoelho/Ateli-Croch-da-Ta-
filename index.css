@@ -1,0 +1,96 @@
+:root {
+  --primary: #9b7fbf;
+  --text-dark: #2d2d2d;
+  --page-bg: #f9f7fb;
+  --page-ink: #3b3540;
+}
+
+* { box-sizing: border-box; }
+html { min-height: 100%; }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--page-ink);
+  font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  line-height: 1.5;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 4vw, 32px);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+header .logo {
+  color: var(--primary);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-logo { display: block; width: 112px; height: 75px; object-fit: contain; object-position: left center; }
+
+header nav { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+header nav a { color: #62596b; font-weight: 500; text-decoration: none; }
+header nav a:hover { color: #6d5a8a; text-decoration: underline; }
+
+button, input, textarea { font: inherit; }
+button, .btn, .btn-sm { min-height: 44px; }
+button { cursor: pointer; }
+input, textarea { max-width: 100%; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 3px solid #9b7fbf;
+  outline-offset: 2px;
+}
+
+.btn {
+  padding: 0.7rem 1.15rem;
+  border: 0;
+  border-radius: 9px;
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 540px) {
+  header { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .site-logo { width: 108px; height: 72px; }
+  header nav { width: 100%; gap: 18px; }
+  .pedidos-container, .suporte-container { margin: 1.25rem auto !important; padding: 0 16px !important; }
+  .pedidos-container .page-header, .suporte-container .page-header { align-items: flex-start; margin-bottom: 1.25rem; }
+  .page-header h1 { font-size: 1.45rem !important; }
+  .user-bar { width: 100%; flex-wrap: wrap; gap: 8px !important; }
+  .user-bar span { flex-basis: 100%; }
+  .pedido-card, .ticket-card, .new-ticket { padding: 16px !important; border-radius: 13px; }
+  .pedido-header { align-items: flex-start; }
+  .pedido-header > div { flex-wrap: wrap; gap: 6px !important; }
+  .badge { padding: 0.3rem 0.6rem; }
+  .progress-step .label { font-size: 0.62rem; }
+  .pedido-item { align-items: flex-start; gap: 8px; }
+  .pedido-item > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .pedido-item > span:last-child { white-space: nowrap; }
+  .info-row { gap: 10px 16px; }
+  .ticket-header { align-items: flex-start !important; gap: 8px; }
+  .ticket-header > div { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .ticket-assunto { overflow-wrap: anywhere; }
+  .msg { max-width: 100%; overflow-wrap: anywhere; }
+  .new-ticket input, .new-ticket textarea, .reply-form input { width: 100%; min-height: 48px; font-size: 16px; }
+  .new-ticket button, .reply-form button { min-height: 48px; }
+}
+
+@media (max-width: 360px) {
+  .reply-form { flex-direction: column !important; }
+  .reply-form button { width: 100%; }
+  .pedido-card, .ticket-card, .new-ticket { padding: 14px !important; }
+  .progress-step .label { font-size: 0.58rem; }
+}

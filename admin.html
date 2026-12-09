@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f5f1">
   <title>Painel administrativo | Thalita Ateliê Crochê</title>
+  <link rel="icon" type="image/png" href="images/thalita-favicon.png">
+  <link rel="apple-touch-icon" href="images/thalita-favicon.png">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="index.html"><span class="brand-mark">✿</span><span>Thalita Ateliê<small>CROCHÊ ARTESANAL</small></span></a>
+      <a class="brand" href="index.html" aria-label="Thalita Quintino — voltar para a loja"><img class="brand-logo" src="images/thalita-logo.png" alt="Thalita Quintino — crochê artesanal"></a>
       <div class="side-label">ESPAÇO DA ADMINISTRADORA</div>
       <nav class="side-nav" aria-label="Navegação do painel">
         <button class="nav-item active" data-view="dashboard"><span>⌂</span> Visão geral</button>
@@ -27,23 +29,23 @@
       </header>
 
       <section class="view active" id="view-dashboard">
-        <div class="welcome-row"><div><h2>Olá, Thalita <span>☀️</span></h2><p>Acompanhe suas vendas e recebimentos em um só lugar.</p></div><button class="primary-btn" data-open-form>＋ Nova venda</button></div>
+        <div class="welcome-row"><div><h2>Olá, Thalita <span>☀️</span></h2><p>Acompanhe suas vendas e recebimentos em um só lugar.</p></div><button class="primary-btn" data-open-form aria-label="Registrar venda"><span class="button-icon" aria-hidden="true">＋</span><span class="button-label">Registrar venda</span></button></div>
         <div class="stats-grid">
           <article class="stat-card stat-ink"><div class="stat-head"><span>Peças vendidas</span><span class="stat-icon">✿</span></div><strong id="stat-units">0</strong><small>unidades registradas</small></article>
           <article class="stat-card"><div class="stat-head"><span>Valor a receber</span><span class="stat-icon lilac">◷</span></div><strong id="stat-due">R$ 0,00</strong><small id="stat-due-note" aria-live="polite">saldo pendente das vendas</small></article>
           <article class="stat-card"><div class="stat-head"><span>Total recebido</span><span class="stat-icon green">✓</span></div><strong id="stat-received">R$ 0,00</strong><small><span id="stat-paid-count">0</span> vendas totalmente pagas</small></article>
           <article class="stat-card"><div class="stat-head"><span>Vendas registradas</span><span class="stat-icon peach">▤</span></div><strong id="stat-sales">0</strong><small>encomendas no controle</small></article>
         </div>
-        <section class="panel recent-panel"><div class="panel-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Vendas recentes</h2></div><button class="text-btn" data-go-sales>Ver todas <span>→</span></button></div><div class="table-scroll"><table><thead><tr><th>Produto</th><th>Comprador</th><th>Entrega</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="recent-rows"></tbody></table></div><div class="empty-state" id="recent-empty" hidden><span>🧺</span><p>Suas vendas registradas aparecerão aqui.</p><button class="text-btn" data-open-form>Adicionar primeira venda →</button></div></section>
+        <section class="panel recent-panel"><div class="panel-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Vendas recentes</h2></div><button class="text-btn" data-go-sales>Ver todas <span>→</span></button></div><div class="table-scroll"><table class="recent-table"><thead><tr><th>Produto</th><th>Comprador</th><th>Entrega</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="recent-rows"></tbody></table></div><div class="empty-state" id="recent-empty" hidden><span>🧺</span><p>Suas vendas registradas aparecerão aqui.</p><button class="text-btn" data-open-form aria-label="Registrar venda"><span class="button-icon" aria-hidden="true">＋</span><span class="button-label">Registrar venda</span></button></div></section>
         <div class="quote-strip"><span>“Cada ponto conta uma história.”</span><span>♡</span></div>
       </section>
 
       <section class="view" id="view-sales">
-        <div class="sales-intro"><div><span class="eyebrow">SEU CADERNO DIGITAL</span><p>Registre encomendas, acompanhe pagamentos e tenha os dados do comprador à mão.</p></div><button class="primary-btn" data-open-form>＋ Registrar venda</button></div>
+        <div class="sales-intro"><div><span class="eyebrow">SEU CADERNO DIGITAL</span><p>Registre encomendas, acompanhe pagamentos e tenha os dados do comprador à mão.</p></div><button class="primary-btn" data-open-form aria-label="Registrar venda"><span class="button-icon" aria-hidden="true">＋</span><span class="button-label">Registrar venda</span></button></div>
         <section class="panel sales-panel">
-          <div class="sales-toolbar"><div class="search-box"><span>⌕</span><input id="search-sales" type="search" placeholder="Buscar produto ou comprador..." aria-label="Buscar vendas"></div><label class="filter-select"><span>Pagamento</span><select id="filter-payment"><option value="todos">Todos</option><option value="pendente">Pendente</option><option value="parcial">Parcial</option><option value="pago">Pago</option></select></label></div>
-          <div class="table-scroll"><table class="sales-table"><thead><tr><th>Produto</th><th>Comprador</th><th>Contato / endereço</th><th>Qtd.</th><th>Valor unit.</th><th>Total</th><th>Recebido</th><th>Entrega</th><th>Pagamento</th><th></th></tr></thead><tbody id="sales-rows"></tbody></table></div>
-          <div class="empty-state" id="sales-empty" hidden><span>🧵</span><p>Nenhuma venda por aqui ainda.</p><button class="primary-btn" data-open-form>Registrar primeira venda</button></div>
+          <div class="sales-toolbar"><div class="search-box"><span>⌕</span><input id="search-sales" type="search" placeholder="Buscar produto ou comprador..." aria-label="Buscar vendas"></div><label class="filter-select"><span>Pagamento</span><select id="filter-payment"><option value="todos">Todos</option><option value="pendente">Pendente</option><option value="parcial">Parcial</option><option value="pago">Pago</option></select></label><label class="filter-select"><span>Produção</span><select id="filter-production"><option value="todos">Todas</option><option value="Pendente">Pendente</option><option value="Em produção">Em produção</option><option value="Concluído">Concluído</option><option value="Falta material">Falta material</option></select></label></div>
+          <div class="table-scroll"><table class="sales-table"><thead><tr><th>Produto</th><th>Comprador</th><th>Contato / endereço</th><th>Qtd.</th><th>Valor unit.</th><th>Total</th><th>Recebido</th><th>Produção</th><th>Entrega</th><th>Pagamento</th><th>Ações</th></tr></thead><tbody id="sales-rows"></tbody></table></div>
+          <div class="empty-state" id="sales-empty" hidden><span>🧵</span><p>Nenhuma venda por aqui ainda.</p><button class="primary-btn" data-open-form aria-label="Registrar venda"><span class="button-icon" aria-hidden="true">＋</span><span class="button-label">Registrar venda</span></button></div>
         </section>
         <p class="privacy-note">Os dados de clientes ficam restritos à área administrativa da loja.</p>
       </section>
@@ -63,6 +65,7 @@
         <label class="field span-2">Nome do comprador<input id="buyer" maxlength="120" placeholder="Nome completo"></label>
         <label class="field">Contato<input id="contact" maxlength="60" placeholder="WhatsApp ou telefone"></label>
         <label class="field">Status da entrega<select id="delivery-status"><option value="Pendente">Pendente</option><option value="Em produção">Em produção</option><option value="Entregue">Entregue</option></select></label>
+        <label class="field">Status da produção<select id="production-status"><option value="Pendente">Pendente</option><option value="Em produção">Em produção</option><option value="Concluído">Concluído</option><option value="Falta material">Falta material</option></select></label>
         <label class="field span-2">Endereço<textarea id="address" rows="2" maxlength="500" placeholder="Rua, número, bairro, cidade"></textarea></label>
         <label class="field span-2">Observações<textarea id="notes" rows="2" maxlength="500" placeholder="Detalhes da encomenda, cores, tamanho... "></textarea></label>
       </div>

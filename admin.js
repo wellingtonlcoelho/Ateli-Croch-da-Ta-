@@ -11,6 +11,7 @@
   let products = [];
   let toastTimer;
   const unknownPartialMarker = '[PARCIAL_SEM_VALOR_RECEBIDO]';
+  const overduePendingMs = 7 * 24 * 60 * 60 * 1000;
 
   $('admin-name').textContent = user.nome || 'Administradora';
   $('today-label').textContent = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()).toUpperCase();
@@ -40,6 +41,69 @@
   function paymentBadge(sale) {
     const status = paymentStatus(sale);
     return `<span class="status-pill ${status}">${paymentLabel(status)}</span>`;
+  }
+  function createdTimestamp(sale) {
+    const value = String(sale.criado_em || '').trim();
+    if (!value) return null;
+    const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(value) ? `${value.replace(' ', 'T')}Z` : value;
+    const timestamp = Date.parse(normalized);
+    return Number.isFinite(timestamp) ? timestamp : null;
+  }
+  function pendingAgeLabel(timestamp, label = 'Pendente') {
+    const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
+    if (minutes < 60) return `${label} há ${minutes < 1 ? 'menos de 1 min' : `${minutes} min`}`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${label} há ${hours} h`;
+    const days = Math.floor(hours / 24);
+    return `${label} há ${days} ${days === 1 ? 'dia' : 'dias'}`;
+  }
+  function pendingAgeMarkup(sale, label) {
+    const timestamp = createdTimestamp(sale);
+    if (timestamp === null) return '<small class="pending-age">Data indisponível</small>';
+    return `<small class="pending-age" data-created-at="${new Date(timestamp).toISOString()}" data-age-label="${escapeHtml(label)}">${pendingAgeLabel(timestamp, label)}</small>`;
+  }
+  function paymentCell(sale) {
+    const age = paymentStatus(sale) === 'pendente' ? pendingAgeMarkup(sale, 'Pagamento pendente') : '';
+    return `<div class="payment-cell">${paymentBadge(sale)}${age}</div>`;
+  }
+  function productionBadge(value) {
+    const status = value || 'Pendente';
+    const classes = { 'Pendente': 'producao-pendente', 'Em produção': 'producao', 'Concluído': 'concluido', 'Falta material': 'falta-material' };
+    return `<span class="status-pill ${classes[status] || ''}">${escapeHtml(status)}</span>`;
+  }
+  function productionCell(sale) {
+    const status = sale.status_producao || 'Pendente';
+    const age = status === 'Pendente' ? pendingAgeMarkup(sale, 'Produção pendente') : '';
+    return `<div class="production-cell">${productionBadge(status)}${age}</div>`;
+  }
+  function prioritizeSales(list) {
+    return [...list].sort((a, b) => {
+      const statusA = paymentStatus(a), statusB = paymentStatus(b);
+      const pendingA = statusA === 'pendente' || (a.status_producao || 'Pendente') === 'Pendente';
+      const pendingB = statusB === 'pendente' || (b.status_producao || 'Pendente') === 'Pendente';
+      const rankA = pendingA ? 0 : statusA === 'parcial' ? 1 : 2;
+      const rankB = pendingB ? 0 : statusB === 'parcial' ? 1 : 2;
+      const rankDifference = rankA - rankB;
+      if (rankDifference) return rankDifference;
+      const createdA = createdTimestamp(a), createdB = createdTimestamp(b);
+      if (pendingA) {
+        if (createdA === null) return createdB === null ? 0 : 1;
+        if (createdB === null) return -1;
+        return createdA - createdB || Number(a.id) - Number(b.id);
+      }
+      return (createdB ?? 0) - (createdA ?? 0) || Number(b.id) - Number(a.id);
+    });
+  }
+  function updatePendingAges() {
+    document.querySelectorAll('.pending-age[data-created-at]').forEach((element) => {
+      const timestamp = Date.parse(element.dataset.createdAt);
+      if (!Number.isFinite(timestamp)) return;
+      const overdue = Date.now() - timestamp >= overduePendingMs;
+      const label = element.dataset.ageLabel || 'Pendente';
+      element.textContent = pendingAgeLabel(timestamp, label);
+      element.classList.toggle('pending-age-overdue', overdue);
+      element.closest('tr')?.classList.toggle('pending-overdue-row', overdue);
+    });
   }
   function deliveryBadge(value) {
     const cls = value === 'Entregue' ? 'entregue' : value === 'Em produção' ? 'producao' : '';
@@ -83,38 +147,42 @@
     $('stat-paid-count').textContent = paidCount.toLocaleString('pt-BR');
     $('stat-sales').textContent = sales.length.toLocaleString('pt-BR');
 
-    const rows = sales.slice(0, 6).map((sale) => `<tr>
-      <td class="product-cell">${escapeHtml(sale.produto)}</td>
-      <td class="buyer-cell">${escapeHtml(sale.comprador || '—')}</td>
-      <td>${dateLabel(sale.data_entrega)}</td>
-      <td>${paymentBadge(sale)}</td>
-      <td class="money-cell">${money.format(saleTotal(sale))}</td>
+    const rows = prioritizeSales(sales).slice(0, 6).map((sale) => `<tr>
+      <td data-label="Produto" class="product-cell">${escapeHtml(sale.produto)}</td>
+      <td data-label="Comprador" class="buyer-cell">${escapeHtml(sale.comprador || '—')}</td>
+      <td data-label="Entrega">${dateLabel(sale.data_entrega)}</td>
+      <td data-label="Pagamento">${paymentCell(sale)}</td>
+      <td data-label="Total" class="money-cell">${money.format(saleTotal(sale))}</td>
     </tr>`).join('');
     $('recent-rows').innerHTML = rows;
     $('recent-empty').hidden = sales.length > 0;
+    updatePendingAges();
   }
 
   function renderSales() {
     const query = $('search-sales').value.trim().toLocaleLowerCase('pt-BR');
     const filter = $('filter-payment').value;
-    const filtered = sales.filter((sale) => {
+    const productionFilter = $('filter-production').value;
+    const filtered = prioritizeSales(sales.filter((sale) => {
       const text = [sale.produto, sale.comprador, sale.contato, sale.endereco].join(' ').toLocaleLowerCase('pt-BR');
-      return (!query || text.includes(query)) && (filter === 'todos' || paymentStatus(sale) === filter);
-    });
+      return (!query || text.includes(query)) && (filter === 'todos' || paymentStatus(sale) === filter) && (productionFilter === 'todos' || (sale.status_producao || 'Pendente') === productionFilter);
+    }));
     $('sales-rows').innerHTML = filtered.map((sale) => `<tr>
-      <td class="product-cell">${escapeHtml(sale.produto)}</td>
-      <td class="buyer-cell">${escapeHtml(sale.comprador || '—')}</td>
-      <td class="contact-cell">${sale.contato ? `<span>${escapeHtml(sale.contato)}</span>` : ''}${sale.endereco ? `<span>${escapeHtml(sale.endereco)}</span>` : ''}${!sale.contato && !sale.endereco ? '—' : ''}</td>
-      <td>${Number(sale.quantidade).toLocaleString('pt-BR')}</td>
-      <td>${money.format(Number(sale.valor_unitario || 0))}</td>
-      <td class="money-cell">${money.format(saleTotal(sale))}</td>
-      <td>${money.format(receivedAmount(sale))}</td>
-      <td>${sale.data_entrega ? dateLabel(sale.data_entrega) : deliveryBadge(sale.status_entrega)}</td>
-      <td>${paymentBadge(sale)}</td>
-      <td><div class="row-actions"><button class="icon-btn" title="Editar venda" aria-label="Editar venda" data-edit="${Number(sale.id)}">✎</button><button class="icon-btn" title="Excluir venda" aria-label="Excluir venda" data-delete="${Number(sale.id)}">×</button></div></td>
+      <td data-label="Produto" class="product-cell">${escapeHtml(sale.produto)}</td>
+      <td data-label="Comprador" class="buyer-cell">${escapeHtml(sale.comprador || '—')}</td>
+      <td data-label="Contato / endereço" class="contact-cell">${sale.contato ? `<span>${escapeHtml(sale.contato)}</span>` : ''}${sale.endereco ? `<span>${escapeHtml(sale.endereco)}</span>` : ''}${!sale.contato && !sale.endereco ? '—' : ''}</td>
+      <td data-label="Quantidade">${Number(sale.quantidade).toLocaleString('pt-BR')}</td>
+      <td data-label="Valor unitário">${money.format(Number(sale.valor_unitario || 0))}</td>
+      <td data-label="Total" class="money-cell">${money.format(saleTotal(sale))}</td>
+      <td data-label="Recebido">${money.format(receivedAmount(sale))}</td>
+      <td data-label="Produção">${productionCell(sale)}</td>
+      <td data-label="Entrega">${sale.data_entrega ? dateLabel(sale.data_entrega) : deliveryBadge(sale.status_entrega)}</td>
+      <td data-label="Pagamento">${paymentCell(sale)}</td>
+      <td data-label="Ações"><div class="row-actions"><button class="icon-btn" title="Editar venda" aria-label="Editar venda" data-edit="${Number(sale.id)}">✎</button><button class="icon-btn" title="Excluir venda" aria-label="Excluir venda" data-delete="${Number(sale.id)}">×</button></div></td>
     </tr>`).join('');
     $('sales-empty').hidden = filtered.length > 0;
     $('sales-empty').querySelector('p').textContent = sales.length ? 'Nenhuma venda corresponde aos filtros.' : 'Nenhuma venda por aqui ainda.';
+    updatePendingAges();
   }
 
   async function loadSales() {
@@ -155,6 +223,7 @@
     $('amount-received').value = sale ? receivedAmount(sale) : 0;
     $('delivery-date').value = sale?.data_entrega || '';
     $('delivery-status').value = sale?.status_entrega || 'Pendente';
+    $('production-status').value = sale?.status_producao || 'Pendente';
     $('buyer').value = sale?.comprador || '';
     $('contact').value = sale?.contato || '';
     $('address').value = sale?.endereco || '';
@@ -189,6 +258,7 @@
       produto: $('product').value.trim(), quantidade: Number($('quantity').value),
       valor_unitario: Number($('unit-price').value), valor_recebido: valorRecebido,
       data_entrega: $('delivery-date').value || null, status_entrega: $('delivery-status').value,
+      status_producao: $('production-status').value,
       comprador: $('buyer').value.trim(), contato: $('contact').value.trim(),
       endereco: $('address').value.trim(), observacoes
     };
@@ -222,11 +292,13 @@
   });
   $('search-sales').addEventListener('input', renderSales);
   $('filter-payment').addEventListener('change', renderSales);
+  $('filter-production').addEventListener('change', renderSales);
   $('logout-btn').addEventListener('click', () => {
     localStorage.removeItem('auth_token');
     localStorage.removeItem('user');
     location.href = 'login-admin.html';
   });
 
+  window.setInterval(updatePendingAges, 60_000);
   loadSales();
 })();

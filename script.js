@@ -182,10 +182,10 @@ function renderizarCarrinho() {
         <div class="drawer-item-info">
           <div class="drawer-item-name">${p.nome}</div>
           <div class="qty-row">
-            <button class="qty-btn" data-id="${id}" data-delta="-1">−</button>
-            <span>${qtd}</span>
-            <button class="qty-btn" data-id="${id}" data-delta="1">+</button>
-            <span class="remove-link" data-id="${id}">remover</span>
+            <button class="qty-btn" type="button" data-id="${id}" data-delta="-1" aria-label="Diminuir quantidade de ${p.nome}">−</button>
+            <span aria-live="polite">${qtd}</span>
+            <button class="qty-btn" type="button" data-id="${id}" data-delta="1" aria-label="Aumentar quantidade de ${p.nome}">+</button>
+            <button class="remove-link" type="button" data-id="${id}">remover</button>
           </div>
         </div>
       </div>
@@ -205,19 +205,50 @@ function renderizarCarrinho() {
 // ─────────────────────────────────────────────────────────
 const drawer = document.getElementById('drawer');
 const overlay = document.getElementById('overlay');
+const cartToggle = document.getElementById('cartToggle');
 
 function abrirCarrinho() {
   drawer.classList.add('open');
   overlay.classList.add('open');
+  document.body.classList.add('drawer-open');
+  drawer.removeAttribute('inert');
+  drawer.setAttribute('aria-hidden', 'false');
+  cartToggle.setAttribute('aria-expanded', 'true');
+  document.getElementById('drawerClose').focus();
 }
 function fecharCarrinho() {
   drawer.classList.remove('open');
   overlay.classList.remove('open');
+  document.body.classList.remove('drawer-open');
+  drawer.setAttribute('inert', '');
+  drawer.setAttribute('aria-hidden', 'true');
+  cartToggle.setAttribute('aria-expanded', 'false');
+  cartToggle.focus();
 }
 
-document.getElementById('cartToggle').addEventListener('click', abrirCarrinho);
+cartToggle.addEventListener('click', abrirCarrinho);
 document.getElementById('drawerClose').addEventListener('click', fecharCarrinho);
 overlay.addEventListener('click', fecharCarrinho);
+document.addEventListener('keydown', event => {
+  if (!drawer.classList.contains('open')) return;
+  if (event.key === 'Escape') {
+    fecharCarrinho();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+
+  const focaveis = [...drawer.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex="-1"])')];
+  const primeiro = focaveis[0];
+  const ultimo = focaveis[focaveis.length - 1];
+  if (!primeiro || !ultimo) return;
+  if (event.shiftKey && (document.activeElement === primeiro || !drawer.contains(document.activeElement))) {
+    event.preventDefault();
+    ultimo.focus();
+  } else if (!event.shiftKey && (document.activeElement === ultimo || !drawer.contains(document.activeElement))) {
+    event.preventDefault();
+    primeiro.focus();
+  }
+});
 
 // ─────────────────────────────────────────────────────────
 // Checkout — chama a função de backend que cria a preferência

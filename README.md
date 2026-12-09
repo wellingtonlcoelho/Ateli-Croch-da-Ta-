@@ -126,6 +126,8 @@ INSERT INTO produtos_estoque (produto_id, estoque) VALUES ('p16', 5);
 SELECT * FROM pedidos ORDER BY criado_em DESC;
 ```
 
+Se o banco já tiver a tabela `vendas_admin`, execute uma vez `admin-status-producao-migration.sql` no console do D1 antes de publicar a atualização. Bancos novos recebem a coluna pelo `admin-setup.sql` atualizado.
+
 ## Passo 7 — E-mail avisando quando vender (opcional)
 
 1. Crie uma conta gratuita em [resend.com](https://resend.com) (até 3.000

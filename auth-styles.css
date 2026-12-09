@@ -24,6 +24,7 @@ body {
   font-family: 'Fredoka', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: linear-gradient(135deg, #f9f7fb 0%, #f3e8f5 100%);
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -47,6 +48,8 @@ header .logo {
   align-items: center;
   gap: 0.5rem;
 }
+
+.auth-logo { display: block; width: 120px; height: 80px; object-fit: contain; object-position: left center; }
 
 /* ─────────────────────────── MAIN CONTAINER ─────────────────────────── */
 main {
@@ -407,12 +410,19 @@ main {
 }
 
 @media (max-width: 480px) {
+  header {
+    padding: 0.85rem 1rem;
+  }
+
+  .auth-logo { width: 108px; height: 72px; }
+
   .auth-wrapper {
     border-radius: 12px;
   }
 
   .auth-left {
-    padding: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    min-height: 0;
   }
 
   .auth-left h1 {
@@ -426,6 +436,11 @@ main {
 
   .auth-left p {
     font-size: 0.8rem;
+    margin-bottom: 0;
+  }
+
+  .steps {
+    display: none;
   }
 
   .step {
@@ -462,5 +477,6 @@ main {
   .auth-btn {
     padding: 0.9rem;
     font-size: 0.95rem;
+    min-height: 48px;
   }
 }

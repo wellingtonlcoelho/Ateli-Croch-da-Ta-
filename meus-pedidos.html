@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meus Pedidos - Ateliê da Tá</title>
+  <link rel="icon" type="image/png" href="images/thalita-favicon.png"><link rel="apple-touch-icon" href="images/thalita-favicon.png"><title>Meus Pedidos - Ateliê da Tá</title>
   <link rel="stylesheet" href="index.css">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
@@ -53,11 +53,16 @@
     .empty-state h2 { font-size: 1.4rem; margin-bottom: 0.5rem; color: #bbb; }
 
     .nav-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    @media (max-width: 540px) {
+      .pedido-header { align-items: flex-start; }
+      .pedido-header > div { flex-wrap: wrap; }
+      .progress-track { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <a href="index.html" class="logo">Ateliê da Tá</a>
+    <a href="index.html" class="logo" aria-label="Thalita Quintino, início"><img class="site-logo" src="images/thalita-logo.png" alt="Thalita Quintino — crochê artesanal"></a>
     <nav>
       <a href="index.html">Loja</a>
       <a href="suporte.html">Suporte</a>

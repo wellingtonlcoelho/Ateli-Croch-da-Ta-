@@ -20,11 +20,14 @@ function validSale(sale) {
   const quantity = Number(sale.quantidade);
   const unitPrice = Number(sale.valor_unitario);
   const received = Number(sale.valor_recebido || 0);
+  const productionStatus = sale.status_producao || 'Pendente';
+  const allowedProductionStatuses = ['Pendente', 'Em produção', 'Concluído', 'Falta material'];
   return typeof sale.produto === 'string' && sale.produto.trim().length > 0 &&
     Number.isInteger(quantity) && quantity > 0 && Number.isFinite(unitPrice) && unitPrice >= 0 &&
     Number.isFinite(received) && received >= 0 && received <= quantity * unitPrice &&
     typeof (sale.comprador || '') === 'string' && typeof (sale.contato || '') === 'string' &&
-    typeof (sale.endereco || '') === 'string' && typeof (sale.observacoes || '') === 'string';
+    typeof (sale.endereco || '') === 'string' && typeof (sale.observacoes || '') === 'string' &&
+    allowedProductionStatuses.includes(productionStatus);
 }
 
 export async function onRequestGet({ request, env }) {
@@ -51,11 +54,11 @@ export async function onRequestPost({ request, env }) {
     `).bind(sale.produto.trim(), Number(sale.valor_unitario)).run();
     const result = await env.DB.prepare(`
       INSERT INTO vendas_admin
-        (produto, quantidade, valor_unitario, total, valor_recebido, data_entrega, status_entrega, comprador, contato, endereco, observacoes, criado_por)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (produto, quantidade, valor_unitario, total, valor_recebido, data_entrega, status_entrega, status_producao, comprador, contato, endereco, observacoes, criado_por)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(
       sale.produto.trim(), Number(sale.quantidade), Number(sale.valor_unitario), total,
-      Number(sale.valor_recebido || 0), sale.data_entrega || null, sale.status_entrega || 'Pendente',
+      Number(sale.valor_recebido || 0), sale.data_entrega || null, sale.status_entrega || 'Pendente', sale.status_producao || 'Pendente',
       (sale.comprador || '').trim(), (sale.contato || '').trim(), (sale.endereco || '').trim(),
       (sale.observacoes || '').trim(), session.id
     ).run();
@@ -75,11 +78,11 @@ export async function onRequestPut({ request, env }) {
     const total = Number(sale.quantidade) * Number(sale.valor_unitario);
     const result = await env.DB.prepare(`
       UPDATE vendas_admin SET produto = ?, quantidade = ?, valor_unitario = ?, total = ?, valor_recebido = ?,
-        data_entrega = ?, status_entrega = ?, comprador = ?, contato = ?, endereco = ?, observacoes = ?, atualizado_em = datetime('now')
+        data_entrega = ?, status_entrega = ?, status_producao = ?, comprador = ?, contato = ?, endereco = ?, observacoes = ?, atualizado_em = datetime('now')
       WHERE id = ?
     `).bind(
       sale.produto.trim(), Number(sale.quantidade), Number(sale.valor_unitario), total,
-      Number(sale.valor_recebido || 0), sale.data_entrega || null, sale.status_entrega || 'Pendente',
+      Number(sale.valor_recebido || 0), sale.data_entrega || null, sale.status_entrega || 'Pendente', sale.status_producao || 'Pendente',
       (sale.comprador || '').trim(), (sale.contato || '').trim(), (sale.endereco || '').trim(),
       (sale.observacoes || '').trim(), id
     ).run();

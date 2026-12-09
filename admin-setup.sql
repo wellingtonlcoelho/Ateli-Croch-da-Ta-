@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS vendas_admin (
   valor_recebido REAL NOT NULL DEFAULT 0 CHECK (valor_recebido >= 0),
   data_entrega TEXT,
   status_entrega TEXT NOT NULL DEFAULT 'Pendente',
+  status_producao TEXT NOT NULL DEFAULT 'Pendente',
   comprador TEXT NOT NULL DEFAULT '',
   contato TEXT NOT NULL DEFAULT '',
   endereco TEXT NOT NULL DEFAULT '',
