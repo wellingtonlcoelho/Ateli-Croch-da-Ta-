@@ -8,7 +8,7 @@
 <meta property="og:title" content="Thalita Ateliê Crochê — Amigurumi feito à mão">
 <meta property="og:description" content="Amigurumi e peças de crochê artesanais, feitos à mão, um por um, com fio 100% algodão.">
 <meta property="og:image" content="https://seusite.com/hero-cat.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=public-hero-theme-20261218">
 </head>
 <body>
 
@@ -17,7 +17,8 @@
     <a class="logo" href="index.html" aria-label="Thalita Quintino, início"><img class="logo-image" src="images/thalita-logo.png" alt="Thalita Quintino — crochê artesanal"></a>
     <div class="header-actions">
       <a href="sobre.html" class="nav-link">Sobre mim</a>
-      <a href="#" id="auth-link" class="nav-link" onclick="goToAuth()">Entrar</a>
+      <a href="#" id="auth-link" class="nav-link" onclick="goToAuth()">Login</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ativar modo escuro" title="Alternar tema"><span class="theme-toggle-icon" aria-hidden="true">☾</span><span class="theme-toggle-label">Modo escuro</span></button>
       <button class="cart-btn" id="cartToggle" aria-label="Abrir carrinho" aria-controls="drawer" aria-expanded="false">
         Carrinho
         <span class="cart-count" id="cartCount">0</span>
@@ -26,9 +27,10 @@
   </div>
 </header>
 
-<section class="wrap hero">
-  <div>
-    <h1>Cada peça leva horas de carinho para nascer. 🧶✨</h1>
+<section class="wrap hero hero-scene">
+  <div class="hero-copy">
+    <span class="hero-eyebrow">Thalita Ateliê Crochê</span>
+    <h1>Crochê feito <span class="hero-highlight">com carinho</span>, ponto a ponto.</h1>
     <p>Amigurumis e peças de crochê artesanais, feitos ponto a ponto com fio 100% algodão. Criações únicas para presentear, decorar ou guardar com carinho.</p>
     <a href="#catalogo" class="hero-cta">Ver o catálogo</a>
   </div>
@@ -97,8 +99,25 @@
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     const link = document.getElementById('auth-link');
     if (token && link) {
-      link.textContent = user.role === 'admin' ? '📊 Admin' : '📦 Meus Pedidos';
+      link.textContent = user.role === 'admin' ? 'Login' : 'Meus Pedidos';
     }
+  })();
+  (function() {
+    const button = document.getElementById('themeToggle');
+    const stored = localStorage.getItem('loja-theme');
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const setTheme = (dark) => {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      button.setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
+      button.querySelector('.theme-toggle-icon').textContent = dark ? '☀' : '☾';
+      button.querySelector('.theme-toggle-label').textContent = dark ? 'Modo claro' : 'Modo escuro';
+    };
+    setTheme(stored ? stored === 'dark' : prefersDark);
+    button.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      localStorage.setItem('loja-theme', dark ? 'dark' : 'light');
+      setTheme(dark);
+    });
   })();
 </script>
 </body>
