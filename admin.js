@@ -214,6 +214,21 @@
     localStorage.setItem('admin_theme', theme);
     applyTheme(theme);
   });
+  function applySidebarState(collapsed) {
+    document.body.classList.toggle('sidebar-collapsed', collapsed);
+    const toggle = $('sidebar-toggle');
+    const label = collapsed ? 'Expandir barra lateral' : 'Recolher barra lateral';
+    toggle.setAttribute('aria-expanded', String(!collapsed));
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+    toggle.querySelector('[aria-hidden="true"]').textContent = collapsed ? '›' : '‹';
+  }
+  applySidebarState(localStorage.getItem('admin_sidebar_collapsed') === 'true');
+  $('sidebar-toggle').addEventListener('click', () => {
+    const collapsed = !document.body.classList.contains('sidebar-collapsed');
+    localStorage.setItem('admin_sidebar_collapsed', String(collapsed));
+    applySidebarState(collapsed);
+  });
   async function request(path, options = {}) {
     const response = await fetch(path, {
       ...options,
