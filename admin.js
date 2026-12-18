@@ -265,7 +265,7 @@
       const text = [sale.produto, sale.comprador, sale.contato, sale.endereco].join(' ').toLocaleLowerCase('pt-BR');
       return (!query || text.includes(query)) && (filter === 'todos' || paymentStatus(sale) === filter) && (productionFilter === 'todos' || (sale.status_producao || 'Pendente') === productionFilter);
     }));
-    $('sales-rows').innerHTML = filtered.map((sale) => `<tr>
+    $('sales-rows').innerHTML = filtered.map((sale, index) => `<tr style="--row-index:${Math.min(index, 12)}">
       <td data-label="Produto" class="product-cell">${escapeHtml(sale.produto)}</td>
       <td data-label="Comprador" class="buyer-cell">${escapeHtml(sale.comprador || '—')}</td>
       <td data-label="Contato / endereço" class="contact-cell">${sale.contato ? `<span>${escapeHtml(sale.contato)}</span>` : ''}${sale.endereco ? `<span>${escapeHtml(sale.endereco)}</span>` : ''}${!sale.contato && !sale.endereco ? '—' : ''}</td>
