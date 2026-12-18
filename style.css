@@ -35,7 +35,7 @@ a { color: inherit; }
 img { max-width: 100%; display: block; }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
 
-header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); border-radius: 0 0 22px 22px; }
 .header-row { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
 .logo { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 700; display: flex; align-items: baseline; gap: 6px; }
 .logo-image { display: block; width: 126px; height: 84px; object-fit: contain; object-position: left center; }
@@ -66,7 +66,7 @@ header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, v
 /* Arte da capa: um único SVG, sem pseudo-elementos ou círculos duplicados. */
 .hero-art { position: relative; z-index: 1; width: min(100%, 500px); aspect-ratio: 1 / 1; background: transparent; border-radius: 28px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 0 auto; }
 .hero-art img { width: 100%; max-width: 320px; height: auto; display: block; position: relative; z-index: 1; }
-.hero-art > svg { display: none; }
+.hero-art > svg { width: 100%; max-width: 320px; height: auto; display: block; position: relative; z-index: 1; }
 
 .sobre { padding-bottom: 56px; }
 .sobre-card { background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius); padding: 36px 40px; max-width: 720px; }

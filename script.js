@@ -3,12 +3,12 @@
 // ─────────────────────────────────────────────────────────
 const ICONE_PADRAO = `
 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="50" cy="58" r="24" fill="#9B7FBF"/>
-  <circle cx="37" cy="36" r="11" fill="#9B7FBF"/>
-  <circle cx="63" cy="36" r="11" fill="#9B7FBF"/>
-  <circle cx="43" cy="57" r="2.6" fill="#FAF7F3"/>
-  <circle cx="57" cy="57" r="2.6" fill="#FAF7F3"/>
-  <path d="M45 66c1.8 2.6 8.2 2.6 10 0" stroke="#FAF7F3" stroke-width="2" stroke-linecap="round"/>
+  <path d="M19 48 24 14 45 34Q50 32 55 34L76 14 81 48Q86 57 82 69 75 88 50 88 25 88 18 69 14 57 19 48Z" fill="#9B7FBF"/>
+  <path d="m29 39 1-14 10 12m31 2-1-14-10 12" fill="#D9CBEC"/>
+  <circle cx="38" cy="56" r="3" fill="#FAF7F3"/>
+  <circle cx="62" cy="56" r="3" fill="#FAF7F3"/>
+  <path d="m47 64 3-2 3 2-3 3-3-3Zm3 3v4m0 0q-5 5-9 0m9 0q5 5 9 0" fill="none" stroke="#FAF7F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m35 66-17-3m17 8-17 2m47-7 17-3m-17 8 17 2" stroke="#FAF7F3" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
 </svg>`;
 
 const money = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
