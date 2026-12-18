@@ -116,6 +116,103 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => box.classList.remove('show'), 2600);
   }
+  const compactMoney = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 });
+  const monthName = new Intl.DateTimeFormat('pt-BR', { month: 'short' });
+  function chartMonthKey(sale) {
+    const source = sale.data_entrega || sale.criado_em;
+    if (!source) return null;
+    const match = String(source).match(/^(\d{4})-(\d{2})/);
+    return match ? `${match[1]}-${match[2]}` : null;
+  }
+  function monthlySeries() {
+    const current = new Date();
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const month = new Date(current.getFullYear(), current.getMonth() - 5 + index, 1, 12);
+      return { key: `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`, label: monthName.format(month).replace('.', '') };
+    });
+    const buckets = new Map(months.map((month) => [month.key, { total: 0, received: 0, due: 0, units: 0 }]));
+    sales.forEach((sale) => {
+      const bucket = buckets.get(chartMonthKey(sale));
+      if (!bucket) return;
+      const total = saleTotal(sale), received = receivedAmount(sale);
+      bucket.total += total;
+      bucket.received += received;
+      bucket.due += Math.max(0, total - received);
+      bucket.units += Number(sale.quantidade || 0);
+    });
+    return months.map((month) => ({ ...month, ...buckets.get(month.key) }));
+  }
+  function renderReceivedChart(series) {
+    const element = $('received-chart');
+    const values = series.map((month) => month.received);
+    const width = 680, height = 245, left = 66, right = 18, top = 22, bottom = 42;
+    const plotWidth = width - left - right, plotHeight = height - top - bottom;
+    const max = Math.max(100, ...values) * 1.15;
+    const points = values.map((value, index) => ({
+      x: left + (series.length === 1 ? plotWidth / 2 : index * plotWidth / (series.length - 1)),
+      y: top + plotHeight - (value / max) * plotHeight
+    }));
+    const grid = [0, 1, 2, 3].map((step) => {
+      const y = top + step * plotHeight / 3, value = max * (1 - step / 3);
+      return `<line class="chart-gridline" x1="${left}" y1="${y}" x2="${width-right}" y2="${y}"/><text class="chart-axis-label" x="${left-9}" y="${y+4}" text-anchor="end">${escapeHtml(compactMoney.format(value))}</text>`;
+    }).join('');
+    const path = points.map((point, index) => `${index ? 'L' : 'M'} ${point.x} ${point.y}`).join(' ');
+    const baseline = top + plotHeight;
+    const area = `${path} L ${points[points.length-1].x} ${baseline} L ${points[0].x} ${baseline} Z`;
+    const markers = points.map((point, index) => `<circle class="received-point" cx="${point.x}" cy="${point.y}" r="5"><title>${escapeHtml(series[index].label)}: ${escapeHtml(money.format(values[index]))}</title></circle><text class="chart-month-label" x="${point.x}" y="${height-12}" text-anchor="middle">${escapeHtml(series[index].label)}</text>`).join('');
+    element.innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" focusable="false" aria-hidden="true"><defs><linearGradient id="received-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" class="received-fill-top"/><stop offset="100%" class="received-fill-bottom"/></linearGradient></defs>${grid}<path class="received-area" d="${area}"/><path class="received-line" d="${path}"/>${markers}</svg>`;
+    const previous = values[values.length - 2] || 0, currentValue = values[values.length - 1] || 0;
+    const trend = $('received-trend');
+    if (!previous && !currentValue) {
+      trend.textContent = 'Sem entradas'; trend.className = 'chart-trend neutral';
+    } else if (!previous) {
+      trend.textContent = 'Novo neste mês'; trend.className = 'chart-trend positive';
+    } else {
+      const delta = ((currentValue - previous) / previous) * 100;
+      trend.textContent = `${delta >= 0 ? '↑' : '↓'} ${Math.abs(delta).toFixed(0)}%`;
+      trend.className = `chart-trend ${delta >= 0 ? 'positive' : 'negative'}`;
+      trend.setAttribute('aria-label', `${Math.abs(delta).toFixed(0)} por cento ${delta >= 0 ? 'a mais' : 'a menos'} que no mês anterior`);
+    }
+    $('received-chart-caption').textContent = `${money.format(currentValue)} neste mês · ${money.format(previous)} no mês anterior.`;
+  }
+  function renderComparisonChart(series) {
+    const element = $('comparison-chart');
+    const width = 680, height = 245, left = 66, right = 18, top = 22, bottom = 42;
+    const plotWidth = width - left - right, plotHeight = height - top - bottom;
+    const max = Math.max(100, ...series.map((month) => month.total)) * 1.15;
+    const groupWidth = plotWidth / series.length, barWidth = Math.min(24, groupWidth * .24);
+    const grid = [0, 1, 2, 3].map((step) => {
+      const y = top + step * plotHeight / 3, value = max * (1 - step / 3);
+      return `<line class="chart-gridline" x1="${left}" y1="${y}" x2="${width-right}" y2="${y}"/><text class="chart-axis-label" x="${left-9}" y="${y+4}" text-anchor="end">${escapeHtml(compactMoney.format(value))}</text>`;
+    }).join('');
+    const bars = series.map((month, index) => {
+      const center = left + index * groupWidth + groupWidth / 2;
+      const soldHeight = (month.total / max) * plotHeight, receivedHeight = (month.received / max) * plotHeight;
+      return `<rect class="bar-sold" x="${center-barWidth-3}" y="${top+plotHeight-soldHeight}" width="${barWidth}" height="${soldHeight}" rx="5"><title>${escapeHtml(month.label)} · vendido ${escapeHtml(money.format(month.total))}</title></rect><rect class="bar-received" x="${center+3}" y="${top+plotHeight-receivedHeight}" width="${barWidth}" height="${receivedHeight}" rx="5"><title>${escapeHtml(month.label)} · recebido ${escapeHtml(money.format(month.received))}</title></rect><text class="chart-month-label" x="${center}" y="${height-12}" text-anchor="middle">${escapeHtml(month.label)}</text>`;
+    }).join('');
+    element.innerHTML = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" focusable="false" aria-hidden="true">${grid}${bars}</svg>`;
+  }
+  function renderMonthlyCharts() {
+    const series = monthlySeries();
+    renderReceivedChart(series);
+    renderComparisonChart(series);
+  }
+  const savedTheme = localStorage.getItem('admin_theme') === 'dark' ? 'dark' : 'light';
+  function applyTheme(theme) {
+    document.body.dataset.theme = theme;
+    const dark = theme === 'dark';
+    $('theme-toggle').setAttribute('aria-pressed', String(dark));
+    $('theme-toggle').setAttribute('aria-label', dark ? 'Ativar modo claro' : 'Ativar modo escuro');
+    $('theme-toggle').querySelector('[aria-hidden="true"]').textContent = dark ? '☀' : '☾';
+    $('theme-toggle-label').textContent = dark ? 'Modo claro' : 'Modo escuro';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#17141b' : '#f8f5f1';
+  }
+  applyTheme(savedTheme);
+  $('theme-toggle').addEventListener('click', () => {
+    const theme = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('admin_theme', theme);
+    applyTheme(theme);
+  });
   async function request(path, options = {}) {
     const response = await fetch(path, {
       ...options,
@@ -146,6 +243,7 @@
     $('stat-received').textContent = money.format(totalReceived);
     $('stat-paid-count').textContent = paidCount.toLocaleString('pt-BR');
     $('stat-sales').textContent = sales.length.toLocaleString('pt-BR');
+    renderMonthlyCharts();
 
     const rows = prioritizeSales(sales).slice(0, 6).map((sale) => `<tr>
       <td data-label="Produto" class="product-cell">${escapeHtml(sale.produto)}</td>

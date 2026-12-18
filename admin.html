@@ -25,7 +25,7 @@
     <main class="main-content">
       <header class="topbar">
         <div><span class="eyebrow" id="today-label">PAINEL DA LOJA</span><h1 id="page-title">Visão geral</h1></div>
-        <div class="top-actions"><span class="admin-chip"><span class="online-dot"></span><span id="admin-name">Administradora</span></span><button class="logout-btn" id="logout-btn">Sair</button></div>
+        <div class="top-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Ativar modo escuro" aria-pressed="false"><span aria-hidden="true">☾</span><span id="theme-toggle-label" class="theme-toggle-label">Modo escuro</span></button><span class="admin-chip"><span class="online-dot"></span><span id="admin-name">Administradora</span></span><button class="logout-btn" id="logout-btn">Sair</button></div>
       </header>
 
       <section class="view active" id="view-dashboard">
@@ -36,6 +36,18 @@
           <article class="stat-card"><div class="stat-head"><span>Total recebido</span><span class="stat-icon green">✓</span></div><strong id="stat-received">R$ 0,00</strong><small><span id="stat-paid-count">0</span> vendas totalmente pagas</small></article>
           <article class="stat-card"><div class="stat-head"><span>Vendas registradas</span><span class="stat-icon peach">▤</span></div><strong id="stat-sales">0</strong><small>encomendas no controle</small></article>
         </div>
+        <section class="analytics-grid" aria-label="Gráficos de vendas e recebimentos">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><span class="eyebrow">ENTRADAS</span><h2>Valores recebidos</h2><p>Por mês de entrega · comparação com o mês anterior</p></div><span class="chart-trend" id="received-trend">—</span></div>
+            <div class="chart-wrap" id="received-chart" role="img" aria-label="Gráfico de valores recebidos por mês"></div>
+            <p class="chart-caption" id="received-chart-caption">Valores recebidos registrados por mês de entrega.</p>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><span class="eyebrow">COMPARATIVO</span><h2>Vendido x recebido</h2><p>Veja o total vendido e o que já entrou</p></div></div>
+            <div class="chart-wrap" id="comparison-chart" role="img" aria-label="Gráfico mensal de valores vendidos e recebidos"></div>
+            <div class="chart-legend"><span><i class="legend-dot legend-sold"></i> Total vendido</span><span><i class="legend-dot legend-received"></i> Recebido</span></div>
+          </article>
+        </section>
         <section class="panel recent-panel"><div class="panel-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Vendas recentes</h2></div><button class="text-btn" data-go-sales>Ver todas <span>→</span></button></div><div class="table-scroll"><table class="recent-table"><thead><tr><th>Produto</th><th>Comprador</th><th>Entrega</th><th>Pagamento</th><th>Total</th></tr></thead><tbody id="recent-rows"></tbody></table></div><div class="empty-state" id="recent-empty" hidden><span>🧺</span><p>Suas vendas registradas aparecerão aqui.</p><button class="text-btn" data-open-form aria-label="Registrar venda"><span class="button-icon" aria-hidden="true">＋</span><span class="button-label">Registrar venda</span></button></div></section>
         <div class="quote-strip"><span>“Cada ponto conta uma história.”</span><span>♡</span></div>
       </section>
