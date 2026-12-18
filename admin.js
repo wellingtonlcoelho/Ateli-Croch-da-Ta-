@@ -40,7 +40,8 @@
   }
   function paymentBadge(sale) {
     const status = paymentStatus(sale);
-    return `<span class="status-pill ${status}">${paymentLabel(status)}</span>`;
+    const pending = status === 'pendente' ? ' pending-flash' : '';
+    return `<span class="status-pill ${status}${pending}">${paymentLabel(status)}</span>`;
   }
   function createdTimestamp(sale) {
     const value = String(sale.criado_em || '').trim();
@@ -49,18 +50,15 @@
     const timestamp = Date.parse(normalized);
     return Number.isFinite(timestamp) ? timestamp : null;
   }
-  function pendingAgeLabel(timestamp, label = 'Pendente') {
-    const minutes = Math.max(0, Math.floor((Date.now() - timestamp) / 60000));
-    if (minutes < 60) return `${label} há ${minutes < 1 ? 'menos de 1 min' : `${minutes} min`}`;
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${label} há ${hours} h`;
-    const days = Math.floor(hours / 24);
-    return `${label} há ${days} ${days === 1 ? 'dia' : 'dias'}`;
+  function pendingDaysLabel(timestamp) {
+    const days = Math.max(0, Math.floor((Date.now() - timestamp) / 86400000));
+    return `${days} ${days === 1 ? 'dia' : 'dias'}`;
   }
   function pendingAgeMarkup(sale, label) {
     const timestamp = createdTimestamp(sale);
-    if (timestamp === null) return '<small class="pending-age">Data indisponível</small>';
-    return `<small class="pending-age" data-created-at="${new Date(timestamp).toISOString()}" data-age-label="${escapeHtml(label)}">${pendingAgeLabel(timestamp, label)}</small>`;
+    if (timestamp === null) return `<small class="pending-age" aria-label="${escapeHtml(label)}: data indisponível">—</small>`;
+    const days = pendingDaysLabel(timestamp);
+    return `<small class="pending-age" data-created-at="${new Date(timestamp).toISOString()}" data-age-label="${escapeHtml(label)}" title="${escapeHtml(label)} há ${days}" aria-label="${escapeHtml(label)} há ${days}">${days}</small>`;
   }
   function paymentCell(sale) {
     const age = paymentStatus(sale) === 'pendente' ? pendingAgeMarkup(sale, 'Pagamento pendente') : '';
@@ -69,7 +67,8 @@
   function productionBadge(value) {
     const status = value || 'Pendente';
     const classes = { 'Pendente': 'producao-pendente', 'Em produção': 'producao', 'Concluído': 'concluido', 'Falta material': 'falta-material' };
-    return `<span class="status-pill ${classes[status] || ''}">${escapeHtml(status)}</span>`;
+    const pending = status === 'Pendente' ? ' pending-flash' : '';
+    return `<span class="status-pill ${classes[status] || ''}${pending}">${escapeHtml(status)}</span>`;
   }
   function productionCell(sale) {
     const status = sale.status_producao || 'Pendente';
@@ -100,9 +99,11 @@
       if (!Number.isFinite(timestamp)) return;
       const overdue = Date.now() - timestamp >= overduePendingMs;
       const label = element.dataset.ageLabel || 'Pendente';
-      element.textContent = pendingAgeLabel(timestamp, label);
+      const days = pendingDaysLabel(timestamp);
+      element.textContent = days;
+      element.title = `${label} há ${days}`;
+      element.setAttribute('aria-label', `${label} há ${days}`);
       element.classList.toggle('pending-age-overdue', overdue);
-      element.closest('tr')?.classList.toggle('pending-overdue-row', overdue);
     });
   }
   function deliveryBadge(value) {
