@@ -303,7 +303,7 @@
   function setView(name) {
     document.querySelectorAll('.view').forEach((view) => view.classList.toggle('active', view.id === `view-${name}`));
     document.querySelectorAll('.nav-item').forEach((button) => button.classList.toggle('active', button.dataset.view === name));
-    $('page-title').textContent = name === 'sales' ? 'Controle de vendas' : 'Visão geral';
+    $('page-title').textContent = name === 'sales' ? 'Controle de vendas' : 'Seu ateliê em foco';
   }
   document.querySelectorAll('.nav-item').forEach((button) => button.addEventListener('click', () => setView(button.dataset.view)));
   document.querySelectorAll('[data-go-sales]').forEach((button) => button.addEventListener('click', () => setView('sales')));
