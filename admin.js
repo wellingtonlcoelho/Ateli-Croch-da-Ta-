@@ -50,6 +50,12 @@
     const timestamp = Date.parse(normalized);
     return Number.isFinite(timestamp) ? timestamp : null;
   }
+  function deliveryTimestamp(sale) {
+    const value = String(sale.data_entrega || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+    const timestamp = Date.parse(`${value}T12:00:00`);
+    return Number.isFinite(timestamp) ? timestamp : null;
+  }
   function pendingDaysLabel(timestamp) {
     const days = Math.max(0, Math.floor((Date.now() - timestamp) / 86400000));
     return `${days} ${days === 1 ? 'dia' : 'dias'}`;
@@ -77,6 +83,11 @@
   }
   function prioritizeSales(list) {
     return [...list].sort((a, b) => {
+      const deliveryA = deliveryTimestamp(a), deliveryB = deliveryTimestamp(b);
+      if (deliveryA === null && deliveryB !== null) return 1;
+      if (deliveryB === null && deliveryA !== null) return -1;
+      if (deliveryA !== null && deliveryB !== null && deliveryA !== deliveryB) return deliveryA - deliveryB;
+
       const statusA = paymentStatus(a), statusB = paymentStatus(b);
       const pendingA = statusA === 'pendente' || (a.status_producao || 'Pendente') === 'Pendente';
       const pendingB = statusB === 'pendente' || (b.status_producao || 'Pendente') === 'Pendente';
