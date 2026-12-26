@@ -201,3 +201,20 @@ body[data-theme="dark"]{
   background:var(--status-orange-bg);
   color:var(--status-orange-text);
 }
+body[data-theme="dark"] .status-pill.pago,
+body[data-theme="dark"] .status-pill.entregue,
+body[data-theme="dark"] .status-pill.concluido{
+  background:var(--status-green-bg);
+  color:var(--status-green-text);
+}
+body[data-theme="dark"] .status-pill.pendente,
+body[data-theme="dark"] .status-pill.entrega-pendente,
+body[data-theme="dark"] .status-pill.producao-pendente{
+  background:var(--status-red-bg);
+  color:var(--status-red-text);
+}
+body[data-theme="dark"] .status-pill.parcial,
+body[data-theme="dark"] .status-pill.producao{
+  background:var(--status-orange-bg);
+  color:var(--status-orange-text);
+}
