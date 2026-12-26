@@ -86,8 +86,8 @@ body[data-theme="dark"] .sales-table tbody tr:hover td,body[data-theme="dark"] .
 .sales-table .product-cell,.sales-table .buyer-cell{line-height:1.35}
 .sales-table .contact-cell{min-width:0;max-width:none;line-height:1.4;overflow-wrap:anywhere}
 .sales-table .money-cell{white-space:nowrap;font-size:10px}
-.sales-table .payment-cell,.sales-table .production-cell,.sales-table .delivery-cell{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px}
-.sales-table .delivery-date{font-size:10px;white-space:nowrap}
+.sales-table .payment-cell,.sales-table .production-cell,.sales-table .delivery-cell,.recent-table .delivery-cell{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px}
+.sales-table .delivery-date,.recent-table .delivery-date{font-size:10px;white-space:nowrap}
 .sales-table .pending-age{font-size:9px;white-space:nowrap}
 .sales-table .status-pill{padding:4px 6px;font-size:9px}
 .sales-table .pending-flash{animation:pending-badge-flash 1.25s ease-in-out infinite}

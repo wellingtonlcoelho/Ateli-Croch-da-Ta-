@@ -284,7 +284,7 @@
     const rows = prioritizeSales(sales).slice(0, 6).map((sale) => `<tr>
       <td data-label="Produto" class="product-cell">${escapeHtml(sale.produto)}</td>
       <td data-label="Comprador" class="buyer-cell">${escapeHtml(sale.comprador || '—')}</td>
-      <td data-label="Entrega">${dateLabel(sale.data_entrega)}</td>
+      <td data-label="Entrega">${deliveryCell(sale)}</td>
       <td data-label="Pagamento">${paymentCell(sale)}</td>
       <td data-label="Total" class="money-cell">${money.format(saleTotal(sale))}</td>
     </tr>`).join('');
