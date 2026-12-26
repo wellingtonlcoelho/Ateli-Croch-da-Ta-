@@ -122,8 +122,13 @@
   }
   function deliveryBadge(value) {
     const status = value || 'Pendente';
-    const cls = status === 'Entregue' ? 'entregue' : status === 'Em produção' ? 'producao' : status === 'Pendente' ? 'entrega-pendente' : '';
-    return `<span class="status-pill ${cls}">${escapeHtml(status)}</span>`;
+    const labels = { 'Entregue': 'Entregue', 'Em produção': 'Preparando', 'Pendente': 'Pendente de entrega' };
+    const classes = { 'Entregue': 'entregue', 'Em produção': 'entrega-preparando', 'Pendente': 'entrega-pendente' };
+    return `<span class="status-pill ${classes[status] || ''}">${escapeHtml(labels[status] || status)}</span>`;
+  }
+  function deliveryCell(sale) {
+    const date = sale.data_entrega ? `<span class="delivery-date">${dateLabel(sale.data_entrega)}</span>` : '';
+    return `<div class="delivery-cell">${date}${deliveryBadge(sale.status_entrega)}</div>`;
   }
   function showToast(message) {
     const box = $('toast');
@@ -305,7 +310,7 @@
       <td data-label="Total" class="money-cell">${money.format(saleTotal(sale))}</td>
       <td data-label="Recebido">${money.format(receivedAmount(sale))}</td>
       <td data-label="Produção">${productionCell(sale)}</td>
-      <td data-label="Entrega">${sale.data_entrega ? dateLabel(sale.data_entrega) : deliveryBadge(sale.status_entrega)}</td>
+      <td data-label="Entrega">${deliveryCell(sale)}</td>
       <td data-label="Pagamento">${paymentCell(sale)}</td>
       <td data-label="Ações"><div class="row-actions"><button class="icon-btn" title="Editar venda" aria-label="Editar venda" data-edit="${Number(sale.id)}">✎</button><button class="icon-btn" title="Excluir venda" aria-label="Excluir venda" data-delete="${Number(sale.id)}">×</button></div></td>
     </tr>`).join('');

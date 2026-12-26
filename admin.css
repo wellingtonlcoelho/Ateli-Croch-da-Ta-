@@ -86,7 +86,8 @@ body[data-theme="dark"] .sales-table tbody tr:hover td,body[data-theme="dark"] .
 .sales-table .product-cell,.sales-table .buyer-cell{line-height:1.35}
 .sales-table .contact-cell{min-width:0;max-width:none;line-height:1.4;overflow-wrap:anywhere}
 .sales-table .money-cell{white-space:nowrap;font-size:10px}
-.sales-table .payment-cell,.sales-table .production-cell{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px}
+.sales-table .payment-cell,.sales-table .production-cell,.sales-table .delivery-cell{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px}
+.sales-table .delivery-date{font-size:10px;white-space:nowrap}
 .sales-table .pending-age{font-size:9px;white-space:nowrap}
 .sales-table .status-pill{padding:4px 6px;font-size:9px}
 .sales-table .pending-flash{animation:pending-badge-flash 1.25s ease-in-out infinite}
@@ -175,6 +176,8 @@ body[data-theme="dark"].sidebar-collapsed .sidebar{border-color:#493752;box-shad
   --status-red-text:#9f2525;
   --status-orange-bg:#fff0df;
   --status-orange-text:#9a570b;
+  --status-yellow-bg:#fff2c8;
+  --status-yellow-text:#806000;
 }
 body[data-theme="dark"]{
   --status-green-bg:#203d27;
@@ -183,6 +186,8 @@ body[data-theme="dark"]{
   --status-red-text:#ffaaa4;
   --status-orange-bg:#4c341e;
   --status-orange-text:#ffc27d;
+  --status-yellow-bg:#4b3b19;
+  --status-yellow-text:#ffe28a;
 }
 .status-pill.pago,
 .status-pill.entregue,
@@ -201,6 +206,10 @@ body[data-theme="dark"]{
   background:var(--status-orange-bg);
   color:var(--status-orange-text);
 }
+.status-pill.entrega-preparando{
+  background:var(--status-yellow-bg);
+  color:var(--status-yellow-text);
+}
 body[data-theme="dark"] .status-pill.pago,
 body[data-theme="dark"] .status-pill.entregue,
 body[data-theme="dark"] .status-pill.concluido{
@@ -217,4 +226,8 @@ body[data-theme="dark"] .status-pill.parcial,
 body[data-theme="dark"] .status-pill.producao{
   background:var(--status-orange-bg);
   color:var(--status-orange-text);
+}
+body[data-theme="dark"] .status-pill.entrega-preparando{
+  background:var(--status-yellow-bg);
+  color:var(--status-yellow-text);
 }
