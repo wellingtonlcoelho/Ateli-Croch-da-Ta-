@@ -83,18 +83,21 @@
   }
   function prioritizeSales(list) {
     return [...list].sort((a, b) => {
+      const statusA = paymentStatus(a), statusB = paymentStatus(b);
+      const productionA = a.status_producao || 'Pendente';
+      const productionB = b.status_producao || 'Pendente';
+      const pendingA = statusA === 'pendente' || productionA === 'Pendente';
+      const pendingB = statusB === 'pendente' || productionB === 'Pendente';
+      const rankA = pendingA ? 0 : statusA === 'pago' && productionA === 'Concluído' ? 2 : 1;
+      const rankB = pendingB ? 0 : statusB === 'pago' && productionB === 'Concluído' ? 2 : 1;
+      const rankDifference = rankA - rankB;
+      if (rankDifference) return rankDifference;
+
       const deliveryA = deliveryTimestamp(a), deliveryB = deliveryTimestamp(b);
       if (deliveryA === null && deliveryB !== null) return 1;
       if (deliveryB === null && deliveryA !== null) return -1;
       if (deliveryA !== null && deliveryB !== null && deliveryA !== deliveryB) return deliveryA - deliveryB;
 
-      const statusA = paymentStatus(a), statusB = paymentStatus(b);
-      const pendingA = statusA === 'pendente' || (a.status_producao || 'Pendente') === 'Pendente';
-      const pendingB = statusB === 'pendente' || (b.status_producao || 'Pendente') === 'Pendente';
-      const rankA = pendingA ? 0 : statusA === 'parcial' ? 1 : 2;
-      const rankB = pendingB ? 0 : statusB === 'parcial' ? 1 : 2;
-      const rankDifference = rankA - rankB;
-      if (rankDifference) return rankDifference;
       const createdA = createdTimestamp(a), createdB = createdTimestamp(b);
       if (pendingA) {
         if (createdA === null) return createdB === null ? 0 : 1;
