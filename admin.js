@@ -121,8 +121,9 @@
     });
   }
   function deliveryBadge(value) {
-    const cls = value === 'Entregue' ? 'entregue' : value === 'Em produção' ? 'producao' : '';
-    return `<span class="status-pill ${cls}">${escapeHtml(value || 'Pendente')}</span>`;
+    const status = value || 'Pendente';
+    const cls = status === 'Entregue' ? 'entregue' : status === 'Em produção' ? 'producao' : status === 'Pendente' ? 'entrega-pendente' : '';
+    return `<span class="status-pill ${cls}">${escapeHtml(status)}</span>`;
   }
   function showToast(message) {
     const box = $('toast');

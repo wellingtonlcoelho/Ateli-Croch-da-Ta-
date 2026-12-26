@@ -167,3 +167,37 @@ body[data-theme="dark"].sidebar-collapsed .sidebar{border-color:#493752;box-shad
   body.sidebar-collapsed .nav-item{width:auto;height:auto;min-height:44px;flex:1;justify-content:center;gap:6px;padding:9px 6px}
   body.sidebar-collapsed .nav-item .nav-label{display:inline}
 }
+
+:root{
+  --status-green-bg:#e6f2e8;
+  --status-green-text:#256b35;
+  --status-red-bg:#fde8e7;
+  --status-red-text:#9f2525;
+  --status-orange-bg:#fff0df;
+  --status-orange-text:#9a570b;
+}
+body[data-theme="dark"]{
+  --status-green-bg:#203d27;
+  --status-green-text:#9ce5a6;
+  --status-red-bg:#482526;
+  --status-red-text:#ffaaa4;
+  --status-orange-bg:#4c341e;
+  --status-orange-text:#ffc27d;
+}
+.status-pill.pago,
+.status-pill.entregue,
+.status-pill.concluido{
+  background:var(--status-green-bg);
+  color:var(--status-green-text);
+}
+.status-pill.pendente,
+.status-pill.entrega-pendente,
+.status-pill.producao-pendente{
+  background:var(--status-red-bg);
+  color:var(--status-red-text);
+}
+.status-pill.parcial,
+.status-pill.producao{
+  background:var(--status-orange-bg);
+  color:var(--status-orange-text);
+}
